@@ -1,6 +1,6 @@
-using DatabaseExtensions.Domain.Common;
+using DevFest.Domain.Common;
 
-namespace DatabaseExtensions.Domain.Modules.Identity;
+namespace DevFest.Domain.Modules.Identity;
 
 public enum Role
 {

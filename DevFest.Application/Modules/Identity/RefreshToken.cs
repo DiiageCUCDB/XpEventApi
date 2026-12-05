@@ -1,7 +1,7 @@
 using System.Security.Cryptography;
 using System.Text;
 
-namespace DatabaseExtensions.Application.Modules.Identity;
+namespace DevFest.Application.Modules.Identity;
 
 /// <summary>Refresh tokens are opaque random strings; only their SHA-256 is stored.</summary>
 public static class RefreshToken

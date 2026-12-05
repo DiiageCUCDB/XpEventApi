@@ -1,11 +1,11 @@
 using System.Text.Json;
-using DatabaseExtensions.Domain.Redis;
-using DatabaseExtensions.Redis.Configuration;
-using DatabaseExtensions.Redis.Interfaces;
+using DevFest.Domain.Redis;
+using DevFest.Redis.Configuration;
+using DevFest.Redis.Interfaces;
 using Microsoft.Extensions.Options;
 using StackExchange.Redis;
 
-namespace DatabaseExtensions.Redis.Client;
+namespace DevFest.Redis.Client;
 
 public sealed class RedisClient : IRedisClient
 {

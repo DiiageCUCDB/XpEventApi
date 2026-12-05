@@ -1,6 +1,9 @@
-using DatabaseExtensions.Redis.Client;
-using DatabaseExtensions.Redis.Configuration;
-using DatabaseExtensions.Redis.Interfaces;
+using DevFest.Application.Modules.Identity;
+using DevFest.Infrastructure.Modules.Identity;
+using DevFest.Redis.Client;
+using DevFest.Redis.Configuration;
+using DevFest.Redis.Interfaces;
+using DevFest.Redis.Store;
 using Microsoft.Extensions.Options;
 using StackExchange.Redis;
 
@@ -29,6 +32,28 @@ public static class RedisInjection
         });
 
         services.AddSingleton<IRedisClient, RedisClient>();
+        services.AddSingleton<IRefreshTokenStore, RedisRefreshTokenStore>();
+
+        return services;
+    }
+
+    /// <summary>Registers the token-bucket store selected by "RateLimiting:Store" (Memory or Redis).</summary>
+    public static IServiceCollection AddRateLimitStore(this IServiceCollection services, IConfiguration configuration)
+    {
+        var section = configuration.GetSection(RateLimitingOptions.SectionName);
+        services.AddOptions<RateLimitingOptions>()
+            .Bind(section)
+            .Validate(o => o.TokenLimit > 0 && o.TokensPerPeriod > 0 && o.ReplenishmentPeriodSeconds > 0,
+                "RateLimiting limits must be greater than zero.")
+            .ValidateOnStart();
+
+        var store = section["Store"] ?? "Memory";
+        if (store.Equals("Redis", StringComparison.OrdinalIgnoreCase))
+            services.AddSingleton<IRateLimitStore, RedisRateLimitStore>();
+        else if (store.Equals("Memory", StringComparison.OrdinalIgnoreCase))
+            services.AddSingleton<IRateLimitStore, InMemoryRateLimitStore>();
+        else
+            throw new InvalidOperationException("RateLimiting:Store must be 'Memory' or 'Redis'.");
 
         return services;
     }

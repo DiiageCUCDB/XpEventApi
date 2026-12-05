@@ -1,4 +1,4 @@
-namespace DatabaseExtensions.Infrastructure.Security;
+namespace DevFest.Infrastructure.Security;
 
 public sealed class JwtOptions
 {

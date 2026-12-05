@@ -1,12 +1,12 @@
-using DatabaseExtensions.Application.Common;
-using DatabaseExtensions.Application.Modules.Xp;
-using DatabaseExtensions.Domain.Modules.Events;
-using DatabaseExtensions.Domain.Modules.Notifications;
-using DatabaseExtensions.Domain.Modules.Quests;
-using DatabaseExtensions.Domain.Modules.Xp;
+using DevFest.Application.Common;
+using DevFest.Application.Modules.Xp;
+using DevFest.Domain.Modules.Events;
+using DevFest.Domain.Modules.Notifications;
+using DevFest.Domain.Modules.Quests;
+using DevFest.Domain.Modules.Xp;
 using Microsoft.Extensions.Logging;
 
-namespace DatabaseExtensions.Application.Modules.Notifications;
+namespace DevFest.Application.Modules.Notifications;
 
 /// <summary>Domain-event side effects that turn business happenings into in-app + push notifications.</summary>
 public sealed class XpAwardedNotificationHandler(NotifyUser notify, ILogger<XpAwardedNotificationHandler> logger)

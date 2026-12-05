@@ -1,6 +1,6 @@
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
-using DatabaseExtensions.Domain.Common;
+using DevFest.Domain.Common;
 
 namespace DevFest.Api.Extensions;
 

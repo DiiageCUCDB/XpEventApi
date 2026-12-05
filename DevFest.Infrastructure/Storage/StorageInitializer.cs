@@ -3,7 +3,7 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 
-namespace DatabaseExtensions.Infrastructure.Storage;
+namespace DevFest.Infrastructure.Storage;
 
 /// <summary>Dev convenience: creates the S3 bucket in the background, retrying while the server boots.</summary>
 public sealed class StorageInitializer(

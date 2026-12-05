@@ -1,6 +1,6 @@
-using DatabaseExtensions.Domain.Common;
+using DevFest.Domain.Common;
 
-namespace DatabaseExtensions.Domain.Modules.Media;
+namespace DevFest.Domain.Modules.Media;
 
 public enum MediaKind
 {

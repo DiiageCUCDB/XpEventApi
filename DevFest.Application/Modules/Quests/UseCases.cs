@@ -1,7 +1,7 @@
-using DatabaseExtensions.Application.Common;
-using DatabaseExtensions.Domain.Modules.Quests;
+using DevFest.Application.Common;
+using DevFest.Domain.Modules.Quests;
 
-namespace DatabaseExtensions.Application.Modules.Quests;
+namespace DevFest.Application.Modules.Quests;
 
 public sealed record CreateQuestCommand(Guid EventId, string Title, string? Description, int XpReward,
     DateTimeOffset? Deadline, bool RequiresMedia, DateTimeOffset? Now = null);

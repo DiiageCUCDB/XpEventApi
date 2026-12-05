@@ -1,6 +1,6 @@
-using DatabaseExtensions.Domain.Modules.Notifications;
+using DevFest.Domain.Modules.Notifications;
 
-namespace DatabaseExtensions.Application.Modules.Notifications;
+namespace DevFest.Application.Modules.Notifications;
 
 public sealed record PushMessage(string Title, string Body, Dictionary<string, string> Data);
 

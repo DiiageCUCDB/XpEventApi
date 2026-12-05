@@ -1,4 +1,4 @@
-namespace DatabaseExtensions.Infrastructure.Storage;
+namespace DevFest.Infrastructure.Storage;
 
 public sealed class StorageOptions
 {

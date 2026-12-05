@@ -1,7 +1,7 @@
 using System.Security.Cryptography;
-using DatabaseExtensions.Application.Modules.Identity;
+using DevFest.Application.Modules.Identity;
 
-namespace DatabaseExtensions.Infrastructure.Security;
+namespace DevFest.Infrastructure.Security;
 
 /// <summary>PBKDF2-SHA256 with per-password salt, stored as <c>pbkdf2_sha256$iterations$salt$hash</c>.</summary>
 public sealed class Pbkdf2PasswordHasher : IPasswordHasher

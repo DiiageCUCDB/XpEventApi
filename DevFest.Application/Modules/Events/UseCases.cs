@@ -1,7 +1,7 @@
-using DatabaseExtensions.Application.Common;
-using DatabaseExtensions.Domain.Modules.Events;
+using DevFest.Application.Common;
+using DevFest.Domain.Modules.Events;
 
-namespace DatabaseExtensions.Application.Modules.Events;
+namespace DevFest.Application.Modules.Events;
 
 public sealed record CreateEventCommand(
     Guid CreatedBy,

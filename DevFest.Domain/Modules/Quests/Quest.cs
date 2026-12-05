@@ -1,6 +1,6 @@
-using DatabaseExtensions.Domain.Common;
+using DevFest.Domain.Common;
 
-namespace DatabaseExtensions.Domain.Modules.Quests;
+namespace DevFest.Domain.Modules.Quests;
 
 public sealed class Quest
 {

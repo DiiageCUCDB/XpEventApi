@@ -1,8 +1,8 @@
 using System.ComponentModel.DataAnnotations;
-using DatabaseExtensions.Application.Modules.Quests;
-using DatabaseExtensions.Domain.Modules.Quests;
+using DevFest.Application.Modules.Quests;
+using DevFest.Domain.Modules.Quests;
 
-namespace DatabaseExtensions.Api.Contracts;
+namespace DevFest.Api.Contracts;
 
 public sealed record CreateQuestRequest(
     [Required, MinLength(1), MaxLength(120)] string Title,

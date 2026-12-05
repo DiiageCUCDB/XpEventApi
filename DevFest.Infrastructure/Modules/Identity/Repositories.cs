@@ -1,10 +1,10 @@
-using DatabaseExtensions.Application.Modules.Identity;
-using DatabaseExtensions.Domain.Modules.Identity;
-using DatabaseExtensions.Infrastructure.Data;
+using DevFest.Application.Modules.Identity;
+using DevFest.Domain.Modules.Identity;
+using DevFest.Infrastructure.Data;
 using DevFest.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 
-namespace DatabaseExtensions.Infrastructure.Modules.Identity;
+namespace DevFest.Infrastructure.Modules.Identity;
 
 public sealed class UserRepository(AppDbContext db) : IUserRepository
 {

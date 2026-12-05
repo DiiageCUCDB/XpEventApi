@@ -1,7 +1,7 @@
 using System.ComponentModel.DataAnnotations;
-using DatabaseExtensions.Application.Modules.Identity;
+using DevFest.Application.Modules.Identity;
 
-namespace DatabaseExtensions.Api.Contracts;
+namespace DevFest.Api.Contracts;
 
 public sealed record RegisterRequest(
     [Required, EmailAddress, MaxLength(254)] string Email,

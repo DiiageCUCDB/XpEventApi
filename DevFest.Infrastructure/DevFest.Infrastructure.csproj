@@ -3,6 +3,7 @@
   <ItemGroup>
     <ProjectReference Include="..\DevFest.Domain\DevFest.Domain.csproj" />
     <ProjectReference Include="..\DevFest.Application\DevFest.Application.csproj" />
+    <ProjectReference Include="..\DevFest.Redis\DevFest.Redis.csproj" />
   </ItemGroup>
 
   <ItemGroup>

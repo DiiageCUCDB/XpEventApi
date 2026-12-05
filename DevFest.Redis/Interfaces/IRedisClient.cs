@@ -1,6 +1,6 @@
-using DatabaseExtensions.Domain.Redis;
+using DevFest.Domain.Redis;
 
-namespace DatabaseExtensions.Redis.Interfaces;
+namespace DevFest.Redis.Interfaces;
 
 /// <summary>
 /// Abstraction over Redis used by the rest of the application (cache, sessions,

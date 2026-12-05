@@ -1,10 +1,10 @@
-using DatabaseExtensions.Application.Common;
-using DatabaseExtensions.Domain.Modules.Events;
-using DatabaseExtensions.Domain.Modules.Quests;
-using DatabaseExtensions.Domain.Modules.Xp;
+using DevFest.Application.Common;
+using DevFest.Domain.Modules.Events;
+using DevFest.Domain.Modules.Quests;
+using DevFest.Domain.Modules.Xp;
 using Microsoft.Extensions.Logging;
 
-namespace DatabaseExtensions.Application.Modules.Xp;
+namespace DevFest.Application.Modules.Xp;
 
 /// <summary>Creates the XP bar when an event is created.</summary>
 public sealed class EventCreatedXpHandler(UpsertXpBar bars, ILogger<EventCreatedXpHandler> logger)

@@ -1,8 +1,8 @@
-using DatabaseExtensions.Domain.Common;
+using DevFest.Domain.Common;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
 
-namespace DatabaseExtensions.Api.Filters;
+namespace DevFest.Api.Filters;
 
 /// <summary>Maps expected business failures to the same HTTP codes/body as the NestJS filter.</summary>
 public sealed class DomainExceptionFilter(ILogger<DomainExceptionFilter> logger) : IExceptionFilter

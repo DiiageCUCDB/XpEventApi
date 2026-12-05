@@ -11,4 +11,14 @@
       <Folder Include="Interfaces\" />
     </ItemGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\DevFest.Domain\DevFest.Domain.csproj" />
+    <ProjectReference Include="..\DevFest.Application\DevFest.Application.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="11.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="11.0.0" />
+  </ItemGroup>
+
 </Project>

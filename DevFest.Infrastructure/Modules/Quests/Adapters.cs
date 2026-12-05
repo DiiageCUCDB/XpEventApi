@@ -1,9 +1,9 @@
-using DatabaseExtensions.Application.Modules.Events;
-using DatabaseExtensions.Application.Modules.Media;
-using DatabaseExtensions.Application.Modules.Quests;
-using DatabaseExtensions.Domain.Modules.Media;
+using DevFest.Application.Modules.Events;
+using DevFest.Application.Modules.Media;
+using DevFest.Application.Modules.Quests;
+using DevFest.Domain.Modules.Media;
 
-namespace DatabaseExtensions.Infrastructure.Modules.Quests;
+namespace DevFest.Infrastructure.Modules.Quests;
 
 public sealed class EventChecker(IEventRepository events) : IEventChecker
 {

@@ -1,6 +1,6 @@
-using DatabaseExtensions.Domain.Modules.Xp;
+using DevFest.Domain.Modules.Xp;
 
-namespace DatabaseExtensions.Application.Modules.Xp;
+namespace DevFest.Application.Modules.Xp;
 
 public interface IXpBarRepository
 {

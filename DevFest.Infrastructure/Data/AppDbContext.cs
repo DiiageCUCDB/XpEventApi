@@ -1,13 +1,13 @@
-using DatabaseExtensions.Domain.Modules.Events;
-using DatabaseExtensions.Domain.Modules.Identity;
-using DatabaseExtensions.Domain.Modules.Media;
-using DatabaseExtensions.Domain.Modules.Notifications;
-using DatabaseExtensions.Domain.Modules.Quests;
-using DatabaseExtensions.Domain.Modules.Xp;
+using DevFest.Domain.Modules.Events;
+using DevFest.Domain.Modules.Identity;
+using DevFest.Domain.Modules.Media;
+using DevFest.Domain.Modules.Notifications;
+using DevFest.Domain.Modules.Quests;
+using DevFest.Domain.Modules.Xp;
 using DevFest.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 
-namespace DatabaseExtensions.Infrastructure.Data;
+namespace DevFest.Infrastructure.Data;
 
 public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options)
 {

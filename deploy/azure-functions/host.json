@@ -7,7 +7,7 @@
   },
   "customHandler": {
     "description": {
-      "defaultExecutablePath": "OCID.Api",
+      "defaultExecutablePath": "DevFest.Api",
       "arguments": [
         "--urls",
         "http://127.0.0.1:%FUNCTIONS_CUSTOMHANDLER_PORT%"

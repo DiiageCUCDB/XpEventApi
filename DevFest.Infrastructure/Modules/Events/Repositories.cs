@@ -1,10 +1,10 @@
-using DatabaseExtensions.Application.Modules.Events;
-using DatabaseExtensions.Domain.Modules.Events;
-using DatabaseExtensions.Infrastructure.Data;
+using DevFest.Application.Modules.Events;
+using DevFest.Domain.Modules.Events;
+using DevFest.Infrastructure.Data;
 using DevFest.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 
-namespace DatabaseExtensions.Infrastructure.Modules.Events;
+namespace DevFest.Infrastructure.Modules.Events;
 
 public sealed class EventRepository(AppDbContext db) : IEventRepository
 {

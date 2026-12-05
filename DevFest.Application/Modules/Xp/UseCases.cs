@@ -1,8 +1,8 @@
-using DatabaseExtensions.Application.Common;
-using DatabaseExtensions.Domain.Common;
-using DatabaseExtensions.Domain.Modules.Xp;
+using DevFest.Application.Common;
+using DevFest.Domain.Common;
+using DevFest.Domain.Modules.Xp;
 
-namespace DatabaseExtensions.Application.Modules.Xp;
+namespace DevFest.Application.Modules.Xp;
 
 public sealed record AwardXpCommand(Guid EventId, Guid UserId, int Amount, string Reason, XpSourceType SourceType,
     Guid SourceId, Guid? AwardedBy = null, DateTimeOffset? Now = null);

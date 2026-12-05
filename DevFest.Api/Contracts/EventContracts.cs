@@ -1,7 +1,7 @@
 using System.ComponentModel.DataAnnotations;
-using DatabaseExtensions.Domain.Modules.Events;
+using DevFest.Domain.Modules.Events;
 
-namespace DatabaseExtensions.Api.Contracts;
+namespace DevFest.Api.Contracts;
 
 public sealed record CreateEventRequest(
     [Required, MinLength(1), MaxLength(120)] string Title,

@@ -1,10 +1,10 @@
-using DatabaseExtensions.Application.Modules.Quests;
-using DatabaseExtensions.Domain.Modules.Quests;
-using DatabaseExtensions.Infrastructure.Data;
+using DevFest.Application.Modules.Quests;
+using DevFest.Domain.Modules.Quests;
+using DevFest.Infrastructure.Data;
 using DevFest.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 
-namespace DatabaseExtensions.Infrastructure.Modules.Quests;
+namespace DevFest.Infrastructure.Modules.Quests;
 
 public sealed class QuestRepository(AppDbContext db) : IQuestRepository
 {

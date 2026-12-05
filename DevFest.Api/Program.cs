@@ -1,13 +1,15 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using DatabaseExtensions.Api.Filters;
-using DatabaseExtensions.Application;
-using DatabaseExtensions.Application.Modules.Identity;
-using DatabaseExtensions.Application.Modules.Media;
-using DatabaseExtensions.Application.Modules.Notifications;
-using DatabaseExtensions.Infrastructure;
-using DatabaseExtensions.Infrastructure.Security;
+using DevFest.Api.Filters;
+using DevFest.Application;
+using DevFest.Application.Modules.Identity;
+using DevFest.Application.Modules.Media;
+using DevFest.Application.Modules.Notifications;
+using DevFest.Infrastructure.Security;
+using DevFest.Api.Dependencies;
 using DevFest.Api.Extensions;
+using DevFest.Api.Middleware;
+using DevFest.Infrastructure.Data;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Mvc;
@@ -29,7 +31,10 @@ try
     var builder = WebApplication.CreateBuilder(args);
 
     builder.Services.AddApplication();
-    builder.Services.AddInfrastructure(builder.Configuration);
+    builder.Services.AddDatabase(builder.Configuration);
+    builder.Services.AddRedisClient(builder.Configuration);
+    builder.Services.AddRateLimitStore(builder.Configuration);
+    builder.Services.AddInfraServices(builder.Configuration);
 
     var authConfig = new AuthConfig(builder.Configuration.GetValue("Auth:RefreshTtlSeconds", 2_592_000));
     var mediaConfig = new MediaConfig(
@@ -44,6 +49,8 @@ try
     builder.Services.AddSingleton(reminderConfig);
 
     var jwt = builder.Configuration.GetSection(JwtOptions.SectionName).Get<JwtOptions>() ?? new JwtOptions();
+    if (jwt.KeyBytes.Length < 32 || jwt.Secret.StartsWith("REPLACE_ME", StringComparison.Ordinal))
+        throw new InvalidOperationException("Jwt__Secret must be set to a random value of at least 32 bytes.");
     builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
         .AddJwtBearer(options =>
         {
@@ -58,13 +65,21 @@ try
         builder.Services.Configure<ForwardedHeadersOptions>(options =>
         {
             options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+            options.ForwardLimit = trustProxyHops;
             options.KnownIPNetworks.Clear();
             options.KnownProxies.Clear();
         });
     }
 
-    builder.Services.AddCors(options =>
-        options.AddDefaultPolicy(policy => policy.AllowAnyOrigin().AllowAnyHeader().AllowAnyMethod()));
+    // Comma-separated list. Empty: any origin is accepted.
+    var origins = (builder.Configuration["Cors:AllowedOrigins"] ?? "")
+        .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+    builder.Services.AddCors(options => options.AddDefaultPolicy(policy =>
+    {
+        if (origins.Length > 0) policy.WithOrigins(origins);
+        else policy.AllowAnyOrigin();
+        policy.AllowAnyHeader().AllowAnyMethod();
+    }));
 
     builder.Services.AddControllers(options =>
         {
@@ -96,6 +111,8 @@ try
 
     app.UseForwardedHeaders();
     app.UseCors();
+    app.UseWhen(context => !context.Request.Path.StartsWithSegments("/health"),
+        branch => branch.UseMiddleware<RateLimitingMiddleware>());
 
     if (app.Environment.IsDevelopment())
     {

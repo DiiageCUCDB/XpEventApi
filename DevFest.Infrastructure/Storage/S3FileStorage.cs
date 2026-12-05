@@ -1,8 +1,8 @@
 using Amazon.Runtime;
 using Amazon.S3;
 using Amazon.S3.Model;
-using DatabaseExtensions.Application.Modules.Media;
-using DatabaseExtensions.Infrastructure.Storage;
+using DevFest.Application.Modules.Media;
+using DevFest.Infrastructure.Storage;
 using Microsoft.Extensions.Options;
 
 namespace DevFest.Infrastructure.Storage;
@@ -26,6 +26,9 @@ public sealed class S3FileStorage : IFileStorage, IDisposable
             });
     }
 
+    private Protocol UrlProtocol =>
+        _options.ServiceUrl.StartsWith("http://", StringComparison.OrdinalIgnoreCase) ? Protocol.HTTP : Protocol.HTTPS;
+
     public Task<SignedUpload> CreateUploadUrlAsync(string key, string contentType, long sizeBytes, int ttlSeconds,
         CancellationToken ct = default)
     {
@@ -34,6 +37,7 @@ public sealed class S3FileStorage : IFileStorage, IDisposable
             BucketName = _options.Bucket,
             Key = key,
             Verb = HttpVerb.PUT,
+            Protocol = UrlProtocol,
             ContentType = contentType,
             Expires = DateTime.UtcNow.AddSeconds(ttlSeconds),
         };
@@ -77,6 +81,7 @@ public sealed class S3FileStorage : IFileStorage, IDisposable
             BucketName = _options.Bucket,
             Key = key,
             Verb = HttpVerb.GET,
+            Protocol = UrlProtocol,
             Expires = DateTime.UtcNow.AddSeconds(ttlSeconds),
         };
 

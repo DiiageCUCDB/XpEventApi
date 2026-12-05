@@ -1,7 +1,7 @@
-using DatabaseExtensions.Application.Modules.Notifications;
+using DevFest.Application.Modules.Notifications;
 using Microsoft.Extensions.Logging;
 
-namespace DatabaseExtensions.Infrastructure.Messaging;
+namespace DevFest.Infrastructure.Messaging;
 
 /// <summary>
 /// Provider boundary. Logs jobs instead of calling FCM; swap this class for a Firebase adapter to go

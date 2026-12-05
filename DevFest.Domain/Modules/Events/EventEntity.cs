@@ -1,6 +1,6 @@
-using DatabaseExtensions.Domain.Common;
+using DevFest.Domain.Common;
 
-namespace DatabaseExtensions.Domain.Modules.Events;
+namespace DevFest.Domain.Modules.Events;
 
 public enum EventStatus
 {

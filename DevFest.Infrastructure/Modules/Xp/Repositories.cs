@@ -1,9 +1,9 @@
-using DatabaseExtensions.Application.Modules.Xp;
-using DatabaseExtensions.Domain.Modules.Xp;
-using DatabaseExtensions.Infrastructure.Data;
+using DevFest.Application.Modules.Xp;
+using DevFest.Domain.Modules.Xp;
+using DevFest.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 
-namespace DatabaseExtensions.Infrastructure.Modules.Xp;
+namespace DevFest.Infrastructure.Modules.Xp;
 
 public sealed class XpBarRepository(AppDbContext db) : IXpBarRepository
 {

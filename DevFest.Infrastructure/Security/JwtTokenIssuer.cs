@@ -1,11 +1,11 @@
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
-using DatabaseExtensions.Application.Modules.Identity;
+using DevFest.Application.Modules.Identity;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 
-namespace DatabaseExtensions.Infrastructure.Security;
+namespace DevFest.Infrastructure.Security;
 
 public sealed class JwtTokenIssuer(IOptions<JwtOptions> options) : ITokenIssuer
 {

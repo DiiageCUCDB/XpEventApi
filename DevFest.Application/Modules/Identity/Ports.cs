@@ -1,6 +1,6 @@
-using DatabaseExtensions.Domain.Modules.Identity;
+using DevFest.Domain.Modules.Identity;
 
-namespace DatabaseExtensions.Application.Modules.Identity;
+namespace DevFest.Application.Modules.Identity;
 
 public interface IUserRepository
 {

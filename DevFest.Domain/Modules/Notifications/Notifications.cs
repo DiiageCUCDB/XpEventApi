@@ -1,6 +1,6 @@
-using DatabaseExtensions.Domain.Common;
+using DevFest.Domain.Common;
 
-namespace DatabaseExtensions.Domain.Modules.Notifications;
+namespace DevFest.Domain.Modules.Notifications;
 
 public enum DevicePlatform
 {

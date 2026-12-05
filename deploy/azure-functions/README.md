@@ -4,12 +4,12 @@
 
 The API is a regular ASP.NET Core app, not a Functions-model project, so it runs as a
 [custom handler](https://learn.microsoft.com/azure/azure-functions/functions-custom-handlers):
-the Functions host starts the self-contained `OCID.Api` binary on `FUNCTIONS_CUSTOMHANDLER_PORT`
+the Functions host starts the self-contained `DevFest.Api` binary on `FUNCTIONS_CUSTOMHANDLER_PORT`
 and forwards every HTTP request to it. The files in this folder are added to the publish output:
 
 | File | Role |
 | --- | --- |
-| `host.json` | Starts `OCID.Api --urls http://127.0.0.1:<port>`, removes the `/api` route prefix, forwards raw HTTP requests |
+| `host.json` | Starts `DevFest.Api --urls http://127.0.0.1:<port>`, removes the `/api` route prefix, forwards raw HTTP requests |
 | `api/function.json` | One catch-all anonymous HTTP trigger (`{*route}`); authentication stays in the app (JWT) |
 
 ## One-time Azure setup
@@ -23,9 +23,9 @@ az functionapp create --resource-group <RG> --name <APP_NAME> --storage-account 
 
 # 2. App settings (the app reads them like environment variables)
 az functionapp config appsettings set --resource-group <RG> --name <APP_NAME> --settings \
-  "ConnectionStrings__DefaultConnection=<sql connection string>" \
-  "Jwt__Key=<32+ chars secret>" \
-  "NLOG_LOG_DIR=/tmp/logs"
+  "ConnectionStrings__DefaultConnection=<postgres connection string>" \
+  "Jwt__Secret=<32+ chars secret>" \
+  "Redis__ConnectionString=<redis connection string>"
 
 # 3. Identity GitHub Actions logs in with (OIDC, no secret stored in GitHub)
 az identity create --name ocid-github-deploy --resource-group <RG>

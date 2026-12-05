@@ -1,6 +1,6 @@
-using DatabaseExtensions.Domain.Modules.Events;
+using DevFest.Domain.Modules.Events;
 
-namespace DatabaseExtensions.Application.Modules.Events;
+namespace DevFest.Application.Modules.Events;
 
 public interface IEventRepository
 {

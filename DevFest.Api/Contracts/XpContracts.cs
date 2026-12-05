@@ -1,7 +1,7 @@
 using System.ComponentModel.DataAnnotations;
-using DatabaseExtensions.Application.Modules.Xp;
+using DevFest.Application.Modules.Xp;
 
-namespace DatabaseExtensions.Api.Contracts;
+namespace DevFest.Api.Contracts;
 
 public sealed record
     AwardXpRequest(

@@ -1,10 +1,10 @@
-using DatabaseExtensions.Application.Modules.Media;
-using DatabaseExtensions.Domain.Modules.Media;
-using DatabaseExtensions.Infrastructure.Data;
+using DevFest.Application.Modules.Media;
+using DevFest.Domain.Modules.Media;
+using DevFest.Infrastructure.Data;
 using DevFest.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 
-namespace DatabaseExtensions.Infrastructure.Modules.Media;
+namespace DevFest.Infrastructure.Modules.Media;
 
 public sealed class MediaRepository(AppDbContext db) : IMediaRepository
 {

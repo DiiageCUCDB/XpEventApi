@@ -1,6 +1,6 @@
-using DatabaseExtensions.Domain.Common;
+using DevFest.Domain.Common;
 
-namespace DatabaseExtensions.Domain.Modules.Xp;
+namespace DevFest.Domain.Modules.Xp;
 
 public enum XpSourceType
 {

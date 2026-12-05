@@ -1,6 +1,6 @@
-using DatabaseExtensions.Domain.Modules.Media;
+using DevFest.Domain.Modules.Media;
 
-namespace DatabaseExtensions.Application.Modules.Media;
+namespace DevFest.Application.Modules.Media;
 
 public sealed record RequestUploadCommand(Guid OwnerId, string OriginalName, string ContentType, long SizeBytes,
     DateTimeOffset? Now = null);

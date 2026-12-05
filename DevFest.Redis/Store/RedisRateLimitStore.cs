@@ -1,9 +1,9 @@
-using DatabaseExtensions.Domain.Redis;
-using DatabaseExtensions.Redis.Configuration;
-using DatabaseExtensions.Redis.Interfaces;
+using DevFest.Domain.Redis;
+using DevFest.Redis.Configuration;
+using DevFest.Redis.Interfaces;
 using Microsoft.Extensions.Options;
 
-namespace DatabaseExtensions.Redis.Store;
+namespace DevFest.Redis.Store;
 
 public sealed class RedisRateLimitStore : IRateLimitStore
 {

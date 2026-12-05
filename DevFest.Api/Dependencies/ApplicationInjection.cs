@@ -1,10 +1,10 @@
-using DatabaseExtensions.Application.Common;
-using DatabaseExtensions.Application.Modules.Events;
-using DatabaseExtensions.Application.Modules.Identity;
-using DatabaseExtensions.Application.Modules.Media;
-using DatabaseExtensions.Application.Modules.Notifications;
-using DatabaseExtensions.Application.Modules.Quests;
-using DatabaseExtensions.Application.Modules.Xp;
+using DevFest.Application.Common;
+using DevFest.Application.Modules.Events;
+using DevFest.Application.Modules.Identity;
+using DevFest.Application.Modules.Media;
+using DevFest.Application.Modules.Notifications;
+using DevFest.Application.Modules.Quests;
+using DevFest.Application.Modules.Xp;
 
 namespace DevFest.Api.Extensions;
 

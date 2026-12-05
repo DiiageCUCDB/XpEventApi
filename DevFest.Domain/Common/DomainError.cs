@@ -1,4 +1,4 @@
-namespace DatabaseExtensions.Domain.Common;
+namespace DevFest.Domain.Common;
 
 public enum DomainErrorKind
 {

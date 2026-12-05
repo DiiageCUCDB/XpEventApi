@@ -1,8 +1,8 @@
 using System.ComponentModel.DataAnnotations;
-using DatabaseExtensions.Application.Modules.Notifications;
-using DatabaseExtensions.Domain.Modules.Notifications;
+using DevFest.Application.Modules.Notifications;
+using DevFest.Domain.Modules.Notifications;
 
-namespace DatabaseExtensions.Api.Contracts;
+namespace DevFest.Api.Contracts;
 
 public sealed record RegisterDeviceRequest(
     [Required, MinLength(20), MaxLength(4096)] string Token,

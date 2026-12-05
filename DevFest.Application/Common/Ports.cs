@@ -1,6 +1,6 @@
-using DatabaseExtensions.Domain.Common;
+using DevFest.Domain.Common;
 
-namespace DatabaseExtensions.Application.Common;
+namespace DevFest.Application.Common;
 
 /// <summary>Publishes domain events to in-process handlers (swap for a broker without touching use cases).</summary>
 public interface IEventPublisher

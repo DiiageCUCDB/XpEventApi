@@ -1,27 +1,26 @@
 services:
   db:
-    image: mcr.microsoft.com/mssql/server:2022-latest
+    image: postgres:16
     environment:
-      ACCEPT_EULA: 'Y'
-      MSSQL_SA_PASSWORD: ${DB_PASSWORD}
-      MSSQL_PID: Developer
-    ports:
-      - '1433:1433'
+      POSTGRES_USER: devfest
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env}
+      POSTGRES_DB: devfest
     volumes:
-      - sqldata:/var/opt/mssql
+      - pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: /opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P "$$MSSQL_SA_PASSWORD" -Q "SELECT 1" || exit 1
-      interval: 10s
+      test: ["CMD-SHELL", "pg_isready -U devfest -d devfest"]
+      interval: 5s
       timeout: 5s
       retries: 10
-      start_period: 20s
     restart: unless-stopped
 
   redis:
     image: redis:7-alpine
-    command: ["redis-server", "--requirepass", "${REDIS_PASSWORD}", "--appendonly", "yes"]
+    command: ["redis-server", "--requirepass", "${REDIS_PASSWORD:?set REDIS_PASSWORD in .env}", "--appendonly", "yes"]
     environment:
       REDIS_PASSWORD: ${REDIS_PASSWORD}
+    volumes:
+      - redisdata:/data
     healthcheck:
       test: ["CMD-SHELL", "redis-cli --no-auth-warning -a \"$$REDIS_PASSWORD\" ping | grep -q PONG"]
       interval: 10s
@@ -30,20 +29,40 @@ services:
       start_period: 5s
     restart: unless-stopped
 
+  storage:
+    image: chrislusf/seaweedfs:latest
+    command: ["server", "-s3", "-dir=/data"]
+    environment:
+      AWS_ACCESS_KEY_ID: ${Storage__AccessKey:?set Storage__AccessKey in .env}
+      AWS_SECRET_ACCESS_KEY: ${Storage__SecretKey:?set Storage__SecretKey in .env}
+    ports:
+      - '8333:8333'
+    volumes:
+      - s3data:/data
+    restart: unless-stopped
+
   api:
-    image: ghcr.io/diiagecucdb/XpEventApi:latest
+    image: ghcr.io/diiagecucdb/xpeventapi:latest
     depends_on:
       db:
         condition: service_healthy
       redis:
         condition: service_healthy
-    volumes:
-      - ./logs:/app/logs
+      storage:
+        condition: service_started
     ports:
       - '3000:8080'
     env_file:
       - .env
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ConnectionStrings__DefaultConnection: "Host=db;Port=5432;Database=devfest;Username=devfest;Password=${DB_PASSWORD}"
+      Redis__ConnectionString: "redis:6379,password=${REDIS_PASSWORD}"
+      # Presigned URLs contain this address, so both the API and the clients must be able to reach it.
+      Storage__ServiceUrl: ${STORAGE_PUBLIC_URL:?set STORAGE_PUBLIC_URL in .env}
     restart: unless-stopped
 
 volumes:
-  sqldata:
+  pgdata:
+  redisdata:
+  s3data:

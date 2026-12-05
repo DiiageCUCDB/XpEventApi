@@ -1,11 +1,12 @@
-using DatabaseExtensions.Api.Contracts;
-using DatabaseExtensions.Application.Modules.Xp;
-using DatabaseExtensions.Domain.Modules.Xp;
+using DevFest.Api.Extensions;
+using DevFest.Api.Contracts;
+using DevFest.Application.Modules.Xp;
+using DevFest.Domain.Modules.Xp;
 using DevFest.Api.Controllers;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
-namespace DatabaseExtensions.Api.Controllers;
+namespace DevFest.Api.Controllers;
 
 [ApiController]
 [Authorize]

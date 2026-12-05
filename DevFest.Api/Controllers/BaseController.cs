@@ -1,4 +1,4 @@
-using DatabaseExtensions.Application.Common;
+using DevFest.Application.Common;
 using Microsoft.AspNetCore.Mvc;
 
 namespace DevFest.Api.Controllers;

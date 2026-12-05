@@ -1,5 +1,5 @@
 using System.Threading.Channels;
-using DatabaseExtensions.Application.Modules.Notifications;
+using DevFest.Application.Modules.Notifications;
 
 namespace DevFest.Infrastructure.Messaging;
 

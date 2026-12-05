@@ -1,7 +1,7 @@
 using System.ComponentModel.DataAnnotations;
-using DatabaseExtensions.Application.Modules.Media;
+using DevFest.Application.Modules.Media;
 
-namespace DatabaseExtensions.Api.Contracts;
+namespace DevFest.Api.Contracts;
 
 public sealed record RequestUploadRequest(
     [Required, MaxLength(200)] string Filename,

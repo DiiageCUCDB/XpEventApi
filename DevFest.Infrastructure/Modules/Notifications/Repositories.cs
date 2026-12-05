@@ -1,13 +1,13 @@
-using DatabaseExtensions.Application.Modules.Notifications;
-using DatabaseExtensions.Application.Modules.Quests;
-using DatabaseExtensions.Domain.Modules.Notifications;
-using DatabaseExtensions.Infrastructure.Data;
+using DevFest.Application.Modules.Notifications;
+using DevFest.Application.Modules.Quests;
+using DevFest.Domain.Modules.Notifications;
+using DevFest.Infrastructure.Data;
 using DevFest.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
-using DueQuest = DatabaseExtensions.Application.Modules.Notifications.DueQuest;
-using NotifDueQuest = DatabaseExtensions.Application.Modules.Notifications.DueQuest;
+using DueQuest = DevFest.Application.Modules.Notifications.DueQuest;
+using NotifDueQuest = DevFest.Application.Modules.Notifications.DueQuest;
 
-namespace DatabaseExtensions.Infrastructure.Modules.Notifications;
+namespace DevFest.Infrastructure.Modules.Notifications;
 
 public sealed class DeviceTokenRepository(AppDbContext db) : IDeviceTokenRepository
 {

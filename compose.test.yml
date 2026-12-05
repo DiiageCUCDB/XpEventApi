@@ -13,9 +13,9 @@ services:
 
   redis:
     image: redis:7-alpine
-    command: ["redis-server", "--requirepass", "${REDIS_PASSWORD}", "--appendonly", "yes"]
+    command: ["redis-server", "--requirepass", "${REDIS_PASSWORD:-testredis}", "--appendonly", "yes"]
     environment:
-      REDIS_PASSWORD: ${REDIS_PASSWORD}
+      REDIS_PASSWORD: ${REDIS_PASSWORD:-testredis}
     healthcheck:
       test: ["CMD-SHELL", "redis-cli --no-auth-warning -a \"$$REDIS_PASSWORD\" ping | grep -q PONG"]
       interval: 10s
@@ -31,9 +31,14 @@ services:
     depends_on:
       db:
         condition: service_healthy
+      redis:
+        condition: service_healthy
     environment:
       ASPNETCORE_URLS: http://+:8080
       ASPNETCORE_ENVIRONMENT: Development
+      Jwt__Secret: test-only-secret-not-for-production-0123456789
+      Redis__ConnectionString: "redis:6379,password=${REDIS_PASSWORD:-testredis}"
+      Storage__AutoCreateBucket: "false"
       ConnectionStrings__DefaultConnection: "Host=db;Port=5432;Database=testdb;Username=test;Password=test"
     ports:
       - "5000:8080"

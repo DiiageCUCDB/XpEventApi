@@ -1,11 +1,11 @@
 using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
-using DatabaseExtensions.Redis.Configuration;
-using DatabaseExtensions.Redis.Interfaces;
+using DevFest.Redis.Configuration;
+using DevFest.Redis.Interfaces;
 using Microsoft.Extensions.Options;
 
-namespace DatabaseExtensions.Api.Middleware;
+namespace DevFest.Api.Middleware;
 
 public sealed class RateLimitingMiddleware(
     RequestDelegate next,

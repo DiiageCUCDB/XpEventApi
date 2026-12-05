@@ -1,4 +1,4 @@
-namespace DatabaseExtensions.Redis.Configuration;
+namespace DevFest.Redis.Configuration;
 
 public sealed class RedisOptions
 {

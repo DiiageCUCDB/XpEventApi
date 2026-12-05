@@ -1,9 +1,9 @@
-using DatabaseExtensions.Application.Common;
-using DatabaseExtensions.Domain.Common;
+using DevFest.Application.Common;
+using DevFest.Domain.Common;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 
-namespace DatabaseExtensions.Infrastructure.Messaging;
+namespace DevFest.Infrastructure.Messaging;
 
 /// <summary>
 /// In-process fan-out to all <see cref="IDomainEventHandler"/> registrations. Replacing this with a

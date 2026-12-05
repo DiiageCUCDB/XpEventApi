@@ -1,6 +1,9 @@
-using DatabaseExtensions.Application.Modules.Identity;
-using DatabaseExtensions.Domain.Modules.Identity;
-using DatabaseExtensions.Infrastructure.Data;
+using DevFest.Application.Modules.Identity;
+using DevFest.Domain.Modules.Identity;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 
 namespace DevFest.Infrastructure.Data;
 

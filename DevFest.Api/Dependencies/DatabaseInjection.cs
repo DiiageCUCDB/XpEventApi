@@ -1,4 +1,4 @@
-using DatabaseExtensions.Infrastructure.Data;
+using DevFest.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 
@@ -7,7 +7,7 @@ namespace DevFest.Api.Extensions;
 /// <summary>
 /// Configure l'accès à la base de données SQL Server via Entity Framework Core.
 /// </summary>
-public static class DatabaseExtensions
+public static class DatabaseInjection
 {
     /// <summary>
     /// Enregistre <c>IDbContextFactory&lt;AppDbContext&gt;</c> et <c>AppDbContext</c> (scoped)

@@ -1,7 +1,7 @@
-using DatabaseExtensions.Domain.Modules.Notifications;
+using DevFest.Domain.Modules.Notifications;
 using Microsoft.Extensions.Logging;
 
-namespace DatabaseExtensions.Application.Modules.Notifications;
+namespace DevFest.Application.Modules.Notifications;
 
 public sealed record RegisterDeviceCommand(Guid UserId, string Token, DevicePlatform Platform, bool IsOrganizer,
     DateTimeOffset? Now = null);

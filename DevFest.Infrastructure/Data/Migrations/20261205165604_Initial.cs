@@ -4,7 +4,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
 
-namespace DatabaseExtensions.Infrastructure.Data.Migrations
+namespace DevFest.Infrastructure.Data.Migrations
 {
     /// <inheritdoc />
     public partial class Initial : Migration

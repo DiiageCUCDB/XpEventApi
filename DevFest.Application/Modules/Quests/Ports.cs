@@ -1,6 +1,6 @@
-using DatabaseExtensions.Domain.Modules.Quests;
+using DevFest.Domain.Modules.Quests;
 
-namespace DatabaseExtensions.Application.Modules.Quests;
+namespace DevFest.Application.Modules.Quests;
 
 public interface IQuestRepository
 {
