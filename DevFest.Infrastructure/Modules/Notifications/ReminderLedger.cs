@@ -1,0 +1,20 @@
+using DatabaseExtensions.Application.Modules.Notifications;
+using DatabaseExtensions.Infrastructure.Cache;
+using Microsoft.Extensions.Options;
+using StackExchange.Redis;
+
+namespace DatabaseExtensions.Infrastructure.Modules.Notifications;
+
+/// <summary>Redis SET NX claim: only one replica/instance can send a given reminder threshold.</summary>
+public sealed class ReminderLedger(IConnectionMultiplexer redis, IOptions<RedisOptions> options) : IReminderLedger
+{
+    private static readonly TimeSpan Ttl = TimeSpan.FromDays(14);
+
+    private string Key(string key) => $"{options.Value.Prefix}reminder:{key}";
+
+    public Task<bool> ClaimAsync(string key, DateTimeOffset now, CancellationToken ct = default) =>
+        redis.GetDatabase().StringSetAsync(Key(key), now.ToUnixTimeSeconds(), Ttl, When.NotExists);
+
+    public Task ReleaseAsync(string key, CancellationToken ct = default) =>
+        redis.GetDatabase().KeyDeleteAsync(Key(key));
+}
