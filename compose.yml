@@ -22,7 +22,7 @@ services:
     environment:
       REDIS_PASSWORD: ${REDIS_PASSWORD}
     ports:
-      - '127.0.0.1:6379:6379'
+      - '127.0.0.1:6380:6379'
     volumes:
       - redisdata:/data
     healthcheck:
@@ -31,18 +31,6 @@ services:
       timeout: 3s
       retries: 5
       start_period: 5s
-    restart: unless-stopped
-
-  storage:
-    image: chrislusf/seaweedfs:latest
-    command: ["server", "-s3", "-dir=/data"]
-    environment:
-      AWS_ACCESS_KEY_ID: ${Storage__AccessKey:?set Storage__AccessKey in .env}
-      AWS_SECRET_ACCESS_KEY: ${Storage__SecretKey:?set Storage__SecretKey in .env}
-    ports:
-      - '127.0.0.1:8333:8333'
-    volumes:
-      - s3data:/data
     restart: unless-stopped
 
 volumes:

@@ -109,16 +109,41 @@ try
 
     var app = builder.Build();
 
+    // using (var scope = app.Services.CreateScope())
+    // {
+    //     var context = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    //     var config = scope.ServiceProvider.GetRequiredService<IConfiguration>();
+    //     var seedApp = config.GetSection("Seed:Application").Get<SeedApplicationOptions>();
+    //
+    //     // Create/update the schema first, in every environment
+    //     await context.Database.MigrateAsync();
+    //
+    //     // Scopes, roles, overlord and the configured application run everywhere (idempotent).
+    //     // Fake users and apps only run with --seed.
+    //     await DbInitializer.SeedAsync(
+    //         context,
+    //         PasswordHasher.Hash,
+    //         config["Seed:OverlordEmail"],
+    //         config["Seed:OverlordPassword"],
+    //         seedApp,
+    //         includeFakeData: args.Contains("--seed"));
+    // }
+
+    if (!app.Environment.IsProduction())
+    {
+        app.MapOpenApi();
+
+        app.MapScalarApiReference();
+
+        app.MapGet("/", () => Results.Redirect("/scalar/v1"));
+    }
+
+    app.UseHttpsRedirection();
     app.UseForwardedHeaders();
     app.UseCors();
     app.UseWhen(context => !context.Request.Path.StartsWithSegments("/health"),
         branch => branch.UseMiddleware<RateLimitingMiddleware>());
 
-    if (app.Environment.IsDevelopment())
-    {
-        app.MapOpenApi();
-        app.MapScalarApiReference();
-    }
 
     app.UseAuthentication();
     app.UseAuthorization();

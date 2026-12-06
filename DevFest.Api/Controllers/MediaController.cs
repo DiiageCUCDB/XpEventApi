@@ -2,6 +2,7 @@ using DevFest.Api.Extensions;
 using DevFest.Api.Contracts;
 using DevFest.Application.Modules.Media;
 using DevFest.Api.Controllers;
+using DevFest.Infrastructure.Storage;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -13,7 +14,8 @@ namespace DevFest.Api.Controllers;
 public sealed class  MediaController(
     RequestUpload requestUpload,
     ConfirmUpload confirmUpload,
-    GetDownloadUrl getDownloadUrl) : BaseController
+    GetDownloadUrl getDownloadUrl,
+    IFileStorage storage) : BaseController
 {
     [HttpPost("uploads")]
     public async Task<IActionResult> CreateUpload([FromBody] RequestUploadRequest request,
@@ -37,5 +39,28 @@ public sealed class  MediaController(
         var url = await getDownloadUrl.ExecuteAsync(new GetDownloadUrlQuery(
             id, User.UserId(), User.IsOrganizer()), ct);
         return new DownloadUrlResponse(url);
+    }
+
+    [AllowAnonymous]
+    [HttpPut("local-uploads/{token}")]
+    [RequestSizeLimit(524_288_000)]
+    public async Task<IActionResult> UploadLocal(string token, CancellationToken ct)
+    {
+        if (storage is not LocalFileStorage localStorage) return NotFound();
+
+        var uploaded = await localStorage.UploadAsync(token, Request.Body, Request.ContentType,
+            Request.ContentLength, ct);
+        return uploaded ? NoContent() : NotFound();
+    }
+
+    [AllowAnonymous]
+    [HttpGet("local-downloads/{token}")]
+    public async Task<IActionResult> DownloadLocal(string token, CancellationToken ct)
+    {
+        if (storage is not LocalFileStorage localStorage) return NotFound();
+
+        var download = await localStorage.OpenDownloadAsync(token, ct);
+        if (download is null) return NotFound();
+        return File(download.Content, "application/octet-stream", download.FileName);
     }
 }

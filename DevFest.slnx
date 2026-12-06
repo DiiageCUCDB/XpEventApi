@@ -6,5 +6,6 @@
   <Project Path="DevFest.Domain/DevFest.Domain.csproj" />
   <Project Path="DevFest.Firebase/DevFest.Firebase.csproj" />
   <Project Path="DevFest.Infrastructure/DevFest.Infrastructure.csproj" />
+  <Project Path="DevFest.Infrastructure.Tests/DevFest.Infrastructure.Tests.csproj" />
   <Project Path="DevFest.Redis/DevFest.Redis.csproj" />
 </Solution>
