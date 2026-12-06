@@ -29,18 +29,6 @@ services:
       start_period: 5s
     restart: unless-stopped
 
-  storage:
-    image: chrislusf/seaweedfs:latest
-    command: ["server", "-s3", "-dir=/data"]
-    environment:
-      AWS_ACCESS_KEY_ID: ${Storage__AccessKey:?set Storage__AccessKey in .env}
-      AWS_SECRET_ACCESS_KEY: ${Storage__SecretKey:?set Storage__SecretKey in .env}
-    ports:
-      - '8333:8333'
-    volumes:
-      - s3data:/data
-    restart: unless-stopped
-
   api:
     image: ghcr.io/diiagecucdb/xpeventapi:latest
     depends_on:
@@ -48,8 +36,6 @@ services:
         condition: service_healthy
       redis:
         condition: service_healthy
-      storage:
-        condition: service_started
     ports:
       - '3000:8080'
     env_file:
@@ -58,11 +44,13 @@ services:
       ASPNETCORE_ENVIRONMENT: Production
       ConnectionStrings__DefaultConnection: "Host=db;Port=5432;Database=devfest;Username=devfest;Password=${DB_PASSWORD}"
       Redis__ConnectionString: "redis:6379,password=${REDIS_PASSWORD}"
-      # Presigned URLs contain this address, so both the API and the clients must be able to reach it.
-      Storage__ServiceUrl: ${STORAGE_PUBLIC_URL:?set STORAGE_PUBLIC_URL in .env}
+      Storage__Provider: Local
+      Storage__LocalPath: /app/uploads
+    volumes:
+      - mediafiles:/app/uploads
     restart: unless-stopped
 
 volumes:
   pgdata:
   redisdata:
-  s3data:
+  mediafiles:

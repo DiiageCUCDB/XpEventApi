@@ -1,7 +1,7 @@
 # XpEventApi
 
 DevFest event API: events, quests, deliverable submissions, XP, media uploads and notifications.
-ASP.NET Core (.NET 10), PostgreSQL, Redis, S3-compatible storage.
+ASP.NET Core (.NET 10), PostgreSQL, Redis, local-disk or S3-compatible media storage.
 
 ## Architecture (n-tier)
 
@@ -10,7 +10,7 @@ DevFest.Api              Controllers, Filters, Middleware, Workers, Extensions (
    └─ DevFest.Application    Interfaces/I*Service  ·  Services/*Service  ·  Mappings  ·  Common  ·  Configuration
         ├─ DevFest.Infrastructure   Data (DbContext, migrations)  ·  Entities  ·  Interfaces/I*Repository  ·  Repositories  ·  Security
         ├─ DevFest.Redis            Client  ·  Configuration  ·  Interfaces  ·  Models  ·  Store (rate limit, refresh tokens, reminder ledger)
-        ├─ DevFest.Storage          Client (S3)  ·  Configuration  ·  Interfaces  ·  Models
+        ├─ DevFest.Storage          Client (Local + S3)  ·  Configuration  ·  Interfaces  ·  Models
         └─ DevFest.Firebase         Client (push sender)  ·  Interfaces  ·  Models  ·  Queue
 DevFest.Domain           Dto  ·  Enums  ·  Exceptions   (referenced by every tier)
 ```
@@ -26,7 +26,7 @@ announcements and deadline reminders. Both can be turned off with `Workers__Enab
 
 ```bash
 cp .env.example .env          # replace every REPLACE_ME value
-docker compose up -d          # PostgreSQL, Redis, SeaweedFS (S3)
+docker compose up -d          # PostgreSQL, Redis  (add `--profile s3` for SeaweedFS)
 dotnet run --project DevFest.Api
 ```
 

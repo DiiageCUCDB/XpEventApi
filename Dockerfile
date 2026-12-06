@@ -19,6 +19,7 @@ RUN dotnet publish DevFest.Api/DevFest.Api.csproj -c Release -o /app/publish --n
 # ---------- Production stage ----------
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS production
 WORKDIR /app
+RUN mkdir -p /app/uploads && chown "$APP_UID" /app/uploads
 ENV ASPNETCORE_HTTP_PORTS=8080
 ENV ASPNETCORE_ENVIRONMENT=Production
 EXPOSE 8080

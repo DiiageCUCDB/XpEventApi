@@ -28,7 +28,7 @@ try
     builder.Services.AddDatabase(builder.Configuration);
     builder.Services.AddRedisClient(builder.Configuration);
     builder.Services.AddRateLimitStore(builder.Configuration);
-    builder.Services.AddStorage(builder.Configuration);
+    builder.Services.AddStorage(builder.Configuration, builder.Environment.ContentRootPath);
     builder.Services.AddFirebase();
     builder.Services.AddInfraServices(builder.Configuration);
     builder.Services.AddAppServices(builder.Configuration);

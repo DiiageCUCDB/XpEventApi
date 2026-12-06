@@ -38,7 +38,8 @@ services:
       ASPNETCORE_ENVIRONMENT: Development
       Jwt__Secret: test-only-secret-not-for-production-0123456789
       Redis__ConnectionString: "redis:6379,password=${REDIS_PASSWORD:-testredis}"
-      Storage__AutoCreateBucket: "false"
+      Storage__Provider: Local
+      Storage__LocalPath: /app/uploads
       ConnectionStrings__DefaultConnection: "Host=db;Port=5432;Database=testdb;Username=test;Password=test"
     ports:
       - "5000:8080"
