@@ -1,38 +1,24 @@
 using DevFest.Api.Extensions;
-using DevFest.Api.Contracts;
-using DevFest.Application.Modules.Quests;
-using DevFest.Domain.Modules.Quests;
-using DevFest.Api.Controllers;
+using DevFest.Application.Interfaces;
+using DevFest.Domain.Dto;
+using DevFest.Domain.Enums;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace DevFest.Api.Controllers;
 
-[ApiController]
 [Authorize]
 [Route("events/{eventId:guid}")]
-public sealed class EventQuestsController(
-    CreateQuest createQuest,
-    ListEventQuests listQuests,
-    ListEventSubmissions listSubmissions) : BaseController
+public sealed class EventQuestsController(IQuestService quests) : BaseController
 {
     [HttpGet("quests")]
-    public async Task<IReadOnlyList<EventQuestResponse>> Quests(Guid eventId,
-        CancellationToken ct)
-    {
-        var quests = await listQuests.ExecuteAsync(new ListEventQuestsQuery(eventId, User.UserId()), ct);
-        return quests.Select(EventQuestResponse.From).ToList();
-    }
+    public Task<IReadOnlyList<EventQuestResponse>> Quests(Guid eventId, CancellationToken ct) =>
+        quests.ListForEventAsync(eventId, User.UserId(), ct);
 
     [HttpPost("quests")]
     [Authorize(Roles = "ORGANIZER")]
-    public async Task<IActionResult> Create(Guid eventId, [FromBody] CreateQuestRequest request, CancellationToken ct)
-    {
-        var quest = await createQuest.ExecuteAsync(new CreateQuestCommand(
-            eventId, request.Title, request.Description, request.XpReward,
-            request.Deadline, request.RequiresMedia ?? false), ct);
-        return StatusCode(StatusCodes.Status201Created, QuestResponse.From(quest));
-    }
+    public async Task<IActionResult> Create(Guid eventId, [FromBody] CreateQuestRequest request, CancellationToken ct) =>
+        StatusCode(StatusCodes.Status201Created, await quests.CreateAsync(eventId, request, ct));
 
     [HttpGet("submissions")]
     [Authorize(Roles = "ORGANIZER")]
@@ -42,7 +28,6 @@ public sealed class EventQuestsController(
         if (limit is < 1 or > 200)
             return BadRequest(new { error = "invalid", message = "limit must be between 1 and 200" });
 
-        var rows = await listSubmissions.ExecuteAsync(new ListEventSubmissionsQuery(eventId, status, limit), ct);
-        return rows.Select(SubmissionResponse.From).ToList();
+        return Ok(await quests.ListSubmissionsAsync(eventId, status, limit, ct));
     }
 }

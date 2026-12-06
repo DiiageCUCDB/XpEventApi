@@ -1,4 +1,4 @@
-using DevFest.Domain.Common;
+using DevFest.Domain.Exceptions;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
 

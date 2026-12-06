@@ -23,6 +23,7 @@
     <ProjectReference Include="..\DevFest.Application\DevFest.Application.csproj" />
     <ProjectReference Include="..\DevFest.Infrastructure\DevFest.Infrastructure.csproj" />
     <ProjectReference Include="..\DevFest.Redis\DevFest.Redis.csproj" />
+    <ProjectReference Include="..\DevFest.Storage\DevFest.Storage.csproj" />
     <ProjectReference Include="..\DevFest.Firebase\DevFest.Firebase.csproj" />
   </ItemGroup>
 

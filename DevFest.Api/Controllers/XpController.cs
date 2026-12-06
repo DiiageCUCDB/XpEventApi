@@ -1,27 +1,19 @@
 using DevFest.Api.Extensions;
-using DevFest.Api.Contracts;
-using DevFest.Application.Modules.Xp;
-using DevFest.Domain.Modules.Xp;
-using DevFest.Api.Controllers;
+using DevFest.Application.Interfaces;
+using DevFest.Domain.Dto;
+using DevFest.Domain.Enums;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace DevFest.Api.Controllers;
 
-[ApiController]
 [Authorize]
 [Route("events/{eventId:guid}/xp")]
-public sealed class XpController(
-    AwardXp awardXp,
-    GetXpProgress getProgress,
-    GetLeaderboard getLeaderboard) : BaseController
+public sealed class XpController(IXpService xp) : BaseController
 {
     [HttpGet("me")]
-    public async Task<XpProgressResponse> Me(Guid eventId, CancellationToken ct)
-    {
-        var progress = await getProgress.ExecuteAsync(new GetXpProgressQuery(eventId, User.UserId()), ct);
-        return XpProgressResponse.From(progress);
-    }
+    public Task<XpProgressResponse> Me(Guid eventId, CancellationToken ct) =>
+        xp.GetProgressAsync(eventId, User.UserId(), ct);
 
     [HttpGet("leaderboard")]
     public async Task<ActionResult<IReadOnlyList<LeaderboardEntryResponse>>> Leaderboard(Guid eventId,
@@ -30,18 +22,15 @@ public sealed class XpController(
         if (limit is < 1 or > 100)
             return BadRequest(new { error = "invalid", message = "limit must be between 1 and 100" });
 
-        var rows = await getLeaderboard.ExecuteAsync(new GetLeaderboardQuery(eventId, limit), ct);
-        return rows.Select(LeaderboardEntryResponse.From).ToList();
+        return Ok(await xp.GetLeaderboardAsync(eventId, limit, ct));
     }
 
     [HttpPost("awards")]
     [Authorize(Roles = "ORGANIZER")]
-    public async Task<IActionResult> Award(Guid eventId, [FromBody] AwardXpRequest request,
-        CancellationToken ct)
+    public async Task<IActionResult> Award(Guid eventId, [FromBody] AwardXpRequest request, CancellationToken ct)
     {
-        var result = await awardXp.ExecuteAsync(new AwardXpCommand(
-            eventId, request.UserId, request.Amount, request.Reason,
-            XpSourceType.MANUAL, Guid.NewGuid(), User.UserId()), ct);
-        return StatusCode(StatusCodes.Status201Created, new AwardXpResponse(result.Awarded, result.Total));
+        var result = await xp.AwardAsync(eventId, request.UserId, request.Amount, request.Reason,
+            XpSourceType.MANUAL, Guid.NewGuid(), User.UserId(), ct);
+        return StatusCode(StatusCodes.Status201Created, result);
     }
 }

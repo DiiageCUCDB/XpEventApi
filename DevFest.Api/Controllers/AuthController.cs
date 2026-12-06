@@ -1,49 +1,34 @@
 using DevFest.Api.Extensions;
-using DevFest.Api.Contracts;
-using DevFest.Application.Modules.Identity;
-using DevFest.Api.Controllers;
+using DevFest.Application.Interfaces;
+using DevFest.Domain.Dto;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace DevFest.Api.Controllers;
 
-[ApiController]
 [Route("auth")]
-public sealed class AuthController(
-    Register register,
-    Login login,
-    RefreshSession refresh,
-    Logout logout,
-    GetCurrentUser me) : BaseController
+public sealed class AuthController(IAuthService auth) : BaseController
 {
     [HttpPost("login")]
-    public async Task<SessionResponse> Login([FromBody] LoginRequest request, CancellationToken ct) =>
-        SessionResponse.From(await login.ExecuteAsync(new LoginCommand(request.Email, request.Password), ct));
+    public Task<SessionResponse> Login([FromBody] LoginRequest request, CancellationToken ct) =>
+        auth.LoginAsync(request, ct);
 
     [HttpPost("register")]
-    public async Task<IActionResult> Register([FromBody] RegisterRequest request, CancellationToken ct)
-    {
-        var session = await register.ExecuteAsync(
-            new RegisterCommand(request.Email, request.Password, request.DisplayName), ct);
-        return StatusCode(StatusCodes.Status201Created, SessionResponse.From(session));
-    }
+    public async Task<IActionResult> Register([FromBody] RegisterRequest request, CancellationToken ct) =>
+        StatusCode(StatusCodes.Status201Created, await auth.RegisterAsync(request, ct));
 
     [HttpPost("refresh")]
-    public async Task<SessionResponse> Refresh([FromBody] RefreshRequest request, CancellationToken ct) =>
-        SessionResponse.From(await refresh.ExecuteAsync(new RefreshSessionCommand(request.RefreshToken), ct));
+    public Task<SessionResponse> Refresh([FromBody] RefreshRequest request, CancellationToken ct) =>
+        auth.RefreshAsync(request, ct);
 
     [HttpPost("logout")]
     public async Task<IActionResult> Logout([FromBody] RefreshRequest request, CancellationToken ct)
     {
-        await logout.ExecuteAsync(new LogoutCommand(request.RefreshToken), ct);
+        await auth.LogoutAsync(request, ct);
         return NoContent();
     }
 
     [HttpGet("me")]
     [Authorize]
-    public async Task<SessionUserResponse> Me(CancellationToken ct)
-    {
-        var current = await me.ExecuteAsync(User.UserId(), ct);
-        return new SessionUserResponse(current.Id, current.Email, current.DisplayName, current.Roles);
-    }
+    public Task<SessionUserResponse> Me(CancellationToken ct) => auth.GetCurrentUserAsync(User.UserId(), ct);
 }

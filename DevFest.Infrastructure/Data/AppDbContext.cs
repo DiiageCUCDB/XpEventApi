@@ -1,10 +1,4 @@
-using DevFest.Domain.Modules.Events;
-using DevFest.Domain.Modules.Identity;
-using DevFest.Domain.Modules.Media;
-using DevFest.Domain.Modules.Notifications;
-using DevFest.Domain.Modules.Quests;
-using DevFest.Domain.Modules.Xp;
-using DevFest.Infrastructure.Data;
+using DevFest.Infrastructure.Entities;
 using Microsoft.EntityFrameworkCore;
 
 namespace DevFest.Infrastructure.Data;
@@ -12,7 +6,7 @@ namespace DevFest.Infrastructure.Data;
 public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options)
 {
     public DbSet<User> Users => Set<User>();
-    public DbSet<EventEntity> Events => Set<EventEntity>();
+    public DbSet<Event> Events => Set<Event>();
     public DbSet<Quest> Quests => Set<Quest>();
     public DbSet<Submission> Submissions => Set<Submission>();
     public DbSet<XpBar> XpBars => Set<XpBar>();

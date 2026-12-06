@@ -10,6 +10,7 @@ COPY DevFest.Domain/DevFest.Domain.csproj DevFest.Domain/
 COPY DevFest.Firebase/DevFest.Firebase.csproj DevFest.Firebase/
 COPY DevFest.Infrastructure/DevFest.Infrastructure.csproj DevFest.Infrastructure/
 COPY DevFest.Redis/DevFest.Redis.csproj DevFest.Redis/
+COPY DevFest.Storage/DevFest.Storage.csproj DevFest.Storage/
 RUN dotnet restore DevFest.Api/DevFest.Api.csproj
 
 COPY . .

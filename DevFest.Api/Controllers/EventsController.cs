@@ -1,63 +1,34 @@
 using DevFest.Api.Extensions;
-using DevFest.Api.Contracts;
-using DevFest.Application.Modules.Events;
-using DevFest.Domain.Modules.Events;
-using DevFest.Api.Controllers;
+using DevFest.Application.Interfaces;
+using DevFest.Domain.Dto;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace DevFest.Api.Controllers;
 
-[ApiController]
 [Authorize]
 [Route("events")]
-public sealed class EventsController(
-    CreateEvent createEvent,
-    UpdateEvent updateEvent,
-    PublishEvent publishEvent,
-    ListEvents listEvents,
-    GetEvent getEvent) : BaseController
+public sealed class EventsController(IEventService events) : BaseController
 {
     [HttpGet]
-    public async Task<IReadOnlyList<EventResponse>> List(CancellationToken ct)
-    {
-        var events = await listEvents.ExecuteAsync(User.IsOrganizer(), ct);
-        return events.Select(EventResponse.From).ToList();
-    }
+    public Task<IReadOnlyList<EventResponse>> List(CancellationToken ct) =>
+        events.ListAsync(User.IsOrganizer(), ct);
 
     [HttpGet("{id:guid}")]
-    public async Task<EventResponse> Get(Guid id, CancellationToken ct)
-    {
-        var @event = await getEvent.ExecuteAsync(new GetEventQuery(id, User.IsOrganizer()), ct);
-        return EventResponse.From(@event);
-    }
+    public Task<EventResponse> Get(Guid id, CancellationToken ct) =>
+        events.GetAsync(id, User.IsOrganizer(), ct);
 
     [HttpPost]
     [Authorize(Roles = "ORGANIZER")]
-    public async Task<IActionResult> Create([FromBody] CreateEventRequest request,
-        CancellationToken ct)
-    {
-        var @event = await createEvent.ExecuteAsync(new CreateEventCommand(
-            User.UserId(), request.Title, request.Description, request.Location,
-            request.StartsAt, request.EndsAt, request.XpTarget), ct);
-        return StatusCode(StatusCodes.Status201Created, EventResponse.From(@event));
-    }
+    public async Task<IActionResult> Create([FromBody] CreateEventRequest request, CancellationToken ct) =>
+        StatusCode(StatusCodes.Status201Created, await events.CreateAsync(User.UserId(), request, ct));
 
     [HttpPatch("{id:guid}")]
     [Authorize(Roles = "ORGANIZER")]
-    public async Task<EventResponse> Update(Guid id, [FromBody] UpdateEventRequest request, CancellationToken ct)
-    {
-        var @event = await updateEvent.ExecuteAsync(new UpdateEventCommand(id, new EventPatch(
-            request.Title, request.Description, request.Location,
-            request.StartsAt, request.EndsAt, request.XpTarget)), ct);
-        return EventResponse.From(@event);
-    }
+    public Task<EventResponse> Update(Guid id, [FromBody] UpdateEventRequest request, CancellationToken ct) =>
+        events.UpdateAsync(id, request, ct);
 
     [HttpPost("{id:guid}/publish")]
     [Authorize(Roles = "ORGANIZER")]
-    public async Task<EventResponse> Publish(Guid id, CancellationToken ct)
-    {
-        var @event = await publishEvent.ExecuteAsync(new PublishEventCommand(id), ct);
-        return EventResponse.From(@event);
-    }
+    public Task<EventResponse> Publish(Guid id, CancellationToken ct) => events.PublishAsync(id, ct);
 }

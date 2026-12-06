@@ -1,5 +1,5 @@
 using System.Security.Cryptography;
-using DevFest.Application.Modules.Identity;
+using DevFest.Infrastructure.Interfaces;
 
 namespace DevFest.Infrastructure.Security;
 

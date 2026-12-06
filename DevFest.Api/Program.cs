@@ -1,15 +1,10 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using DevFest.Api.Filters;
-using DevFest.Application;
-using DevFest.Application.Modules.Identity;
-using DevFest.Application.Modules.Media;
-using DevFest.Application.Modules.Notifications;
-using DevFest.Infrastructure.Security;
-using DevFest.Api.Dependencies;
 using DevFest.Api.Extensions;
+using DevFest.Api.Filters;
 using DevFest.Api.Middleware;
 using DevFest.Infrastructure.Data;
+using DevFest.Infrastructure.Security;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Mvc;
@@ -30,23 +25,14 @@ try
     }
     var builder = WebApplication.CreateBuilder(args);
 
-    builder.Services.AddApplication();
     builder.Services.AddDatabase(builder.Configuration);
     builder.Services.AddRedisClient(builder.Configuration);
     builder.Services.AddRateLimitStore(builder.Configuration);
+    builder.Services.AddStorage(builder.Configuration);
+    builder.Services.AddFirebase();
     builder.Services.AddInfraServices(builder.Configuration);
-
-    var authConfig = new AuthConfig(builder.Configuration.GetValue("Auth:RefreshTtlSeconds", 2_592_000));
-    var mediaConfig = new MediaConfig(
-        builder.Configuration.GetValue("Storage:UploadUrlTtlSeconds", 900),
-        builder.Configuration.GetValue("Storage:DownloadUrlTtlSeconds", 300));
-    var offsets = builder.Configuration.GetSection("Reminders:DeadlineOffsetsHours").Get<int[]>() ?? [24, 2];
-    var reminderConfig = new ReminderConfig(offsets,
-        builder.Configuration.GetValue("Reminders:MaxLatenessMinutes", 15));
-
-    builder.Services.AddSingleton(authConfig);
-    builder.Services.AddSingleton(mediaConfig);
-    builder.Services.AddSingleton(reminderConfig);
+    builder.Services.AddAppServices(builder.Configuration);
+    builder.Services.AddWorkers(builder.Configuration);
 
     var jwt = builder.Configuration.GetSection(JwtOptions.SectionName).Get<JwtOptions>() ?? new JwtOptions();
     if (jwt.KeyBytes.Length < 32 || jwt.Secret.StartsWith("REPLACE_ME", StringComparison.Ordinal))
@@ -125,7 +111,7 @@ try
     app.MapControllers();
     app.MapGet("/health", () => Results.Ok(new { status = "ok", service = "devfest-api" }));
 
-    await DatabaseExtensions.InitializeAsync(app.Services, app.Configuration);
+    await DbInitializer.InitializeAsync(app.Services, app.Configuration);
 
     app.Run();
 }

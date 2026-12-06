@@ -28,13 +28,13 @@ az functionapp config appsettings set --resource-group <RG> --name <APP_NAME> --
   "Redis__ConnectionString=<redis connection string>"
 
 # 3. Identity GitHub Actions logs in with (OIDC, no secret stored in GitHub)
-az identity create --name ocid-github-deploy --resource-group <RG>
+az identity create --name devfest-github-deploy --resource-group <RG>
 az role assignment create --assignee <identity principalId> --role "Website Contributor" \
   --scope $(az functionapp show --name <APP_NAME> --resource-group <RG> --query id -o tsv)
-az identity federated-credential create --identity-name ocid-github-deploy --resource-group <RG> \
+az identity federated-credential create --identity-name devfest-github-deploy --resource-group <RG> \
   --name github-production \
   --issuer https://token.actions.githubusercontent.com \
-  --subject repo:DiiageCUCDB/DI2-P2-P3-E2-OCID-API:environment:production \
+  --subject repo:DiiageCUCDB/XpEventApi:environment:production \
   --audiences api://AzureADTokenExchange
 ```
 

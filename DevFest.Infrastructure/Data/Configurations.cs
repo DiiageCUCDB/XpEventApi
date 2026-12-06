@@ -1,10 +1,6 @@
 using System.Text.Json;
-using DevFest.Domain.Modules.Events;
-using DevFest.Domain.Modules.Identity;
-using DevFest.Domain.Modules.Media;
-using DevFest.Domain.Modules.Notifications;
-using DevFest.Domain.Modules.Quests;
-using DevFest.Domain.Modules.Xp;
+using DevFest.Domain.Enums;
+using DevFest.Infrastructure.Entities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
@@ -44,9 +40,9 @@ public sealed class UserConfiguration : IEntityTypeConfiguration<User>
     }
 }
 
-public sealed class EventConfiguration : IEntityTypeConfiguration<EventEntity>
+public sealed class EventConfiguration : IEntityTypeConfiguration<Event>
 {
-    public void Configure(EntityTypeBuilder<EventEntity> builder)
+    public void Configure(EntityTypeBuilder<Event> builder)
     {
         builder.ToTable("Event");
         builder.HasKey(e => e.Id);

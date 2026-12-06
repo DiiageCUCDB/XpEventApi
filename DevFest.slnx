@@ -1,10 +1,9 @@
 <Solution>
-  <Project Path="DevFest.Api/DevFest.Api.csproj">
-    <BuildDependency Project="DevFest.Redis/DevFest.Redis.csproj" />
-  </Project>
+  <Project Path="DevFest.Api/DevFest.Api.csproj" />
   <Project Path="DevFest.Application/DevFest.Application.csproj" />
   <Project Path="DevFest.Domain/DevFest.Domain.csproj" />
   <Project Path="DevFest.Firebase/DevFest.Firebase.csproj" />
   <Project Path="DevFest.Infrastructure/DevFest.Infrastructure.csproj" />
   <Project Path="DevFest.Redis/DevFest.Redis.csproj" />
+  <Project Path="DevFest.Storage/DevFest.Storage.csproj" />
 </Solution>

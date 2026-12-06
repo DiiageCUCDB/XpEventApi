@@ -1,37 +1,26 @@
 using DevFest.Api.Extensions;
-using DevFest.Api.Contracts;
-using DevFest.Application.Modules.Notifications;
-using DevFest.Api.Controllers;
+using DevFest.Application.Interfaces;
+using DevFest.Domain.Dto;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace DevFest.Api.Controllers;
 
-[ApiController]
 [Authorize]
 [Route("notifications")]
-public sealed class NotificationsController(
-    RegisterDevice registerDevice,
-    UnregisterDevice unregisterDevice,
-    ListNotifications list,
-    MarkNotificationRead markRead,
-    MarkAllNotificationsRead markAllRead,
-    SendAnnouncement announce) : BaseController
+public sealed class NotificationsController(INotificationService notifications) : BaseController
 {
     [HttpPost("devices")]
-    public async Task<IActionResult> Register([FromBody] RegisterDeviceRequest request,
-        CancellationToken ct)
+    public async Task<IActionResult> Register([FromBody] RegisterDeviceRequest request, CancellationToken ct)
     {
-        await registerDevice.ExecuteAsync(new RegisterDeviceCommand(
-            User.UserId(), request.Token, request.Platform, User.IsOrganizer()), ct);
+        await notifications.RegisterDeviceAsync(User.UserId(), request, User.IsOrganizer(), ct);
         return NoContent();
     }
 
     [HttpDelete("devices")]
-    public async Task<IActionResult> Unregister([FromBody] UnregisterDeviceRequest request,
-        CancellationToken ct)
+    public async Task<IActionResult> Unregister([FromBody] UnregisterDeviceRequest request, CancellationToken ct)
     {
-        await unregisterDevice.ExecuteAsync(new UnregisterDeviceCommand(User.UserId(), request.Token), ct);
+        await notifications.UnregisterDeviceAsync(User.UserId(), request, ct);
         return NoContent();
     }
 
@@ -44,22 +33,20 @@ public sealed class NotificationsController(
         if (limit is < 1 or > 100)
             return BadRequest(new { error = "invalid", message = "limit must be between 1 and 100" });
 
-        var page = await list.ExecuteAsync(
-            new ListNotificationsQuery(User.UserId(), unread == "true", limit), ct);
-        return NotificationPageResponse.From(page);
+        return Ok(await notifications.ListAsync(User.UserId(), unread == "true", limit, ct));
     }
 
     [HttpPost("read-all")]
     public async Task<IActionResult> ReadAll(CancellationToken ct)
     {
-        await markAllRead.ExecuteAsync(new MarkAllNotificationsReadCommand(User.UserId()), ct);
+        await notifications.MarkAllReadAsync(User.UserId(), ct);
         return NoContent();
     }
 
     [HttpPost("{id:guid}/read")]
     public async Task<IActionResult> Read(Guid id, CancellationToken ct)
     {
-        await markRead.ExecuteAsync(new MarkNotificationReadCommand(User.UserId(), id), ct);
+        await notifications.MarkReadAsync(User.UserId(), id, ct);
         return NoContent();
     }
 
@@ -67,7 +54,32 @@ public sealed class NotificationsController(
     [Authorize(Roles = "ORGANIZER")]
     public async Task<IActionResult> Announcement([FromBody] AnnouncementRequest request, CancellationToken ct)
     {
-        await announce.ExecuteAsync(new SendAnnouncementCommand(request.Title, request.Body), ct);
+        await notifications.SendAnnouncementAsync(request.Title, request.Body, ct: ct);
         return Accepted(new { queued = true });
+    }
+
+    [HttpPost("announcements/scheduled")]
+    [Authorize(Roles = "ORGANIZER")]
+    public async Task<IActionResult> Schedule([FromBody] ScheduleAnnouncementRequest request, CancellationToken ct) =>
+        StatusCode(StatusCodes.Status201Created,
+            await notifications.ScheduleAnnouncementAsync(User.UserId(), request, ct));
+
+    [HttpGet("announcements/scheduled")]
+    [Authorize(Roles = "ORGANIZER")]
+    public async Task<ActionResult<IReadOnlyList<ScheduledAnnouncementResponse>>> Scheduled(
+        [FromQuery] Guid? eventId, [FromQuery] int? limit, CancellationToken ct)
+    {
+        if (limit is < 1 or > 100)
+            return BadRequest(new { error = "invalid", message = "limit must be between 1 and 100" });
+
+        return Ok(await notifications.ListScheduledAsync(eventId, limit, ct));
+    }
+
+    [HttpDelete("announcements/scheduled/{id:guid}")]
+    [Authorize(Roles = "ORGANIZER")]
+    public async Task<IActionResult> CancelScheduled(Guid id, CancellationToken ct)
+    {
+        await notifications.CancelScheduledAsync(id, ct);
+        return NoContent();
     }
 }

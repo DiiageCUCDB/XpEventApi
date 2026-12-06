@@ -1,6 +1,7 @@
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
-using DevFest.Domain.Common;
+using DevFest.Domain.Enums;
+using DevFest.Domain.Exceptions;
 
 namespace DevFest.Api.Extensions;
 
@@ -15,5 +16,5 @@ public static class ClaimsPrincipalExtensions
             : throw new DomainError(DomainErrorKind.Unauthorized, "Unauthenticated");
     }
 
-    public static bool IsOrganizer(this ClaimsPrincipal user) => user.IsInRole("ORGANIZER");
+    public static bool IsOrganizer(this ClaimsPrincipal user) => user.IsInRole(nameof(Role.ORGANIZER));
 }
