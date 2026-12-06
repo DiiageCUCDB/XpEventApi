@@ -1,34 +1,19 @@
-using DevFest.Domain.Redis;
-using DevFest.Redis.Configuration;
+using DevFest.Application.Common;
 using DevFest.Redis.Interfaces;
-using Microsoft.Extensions.Options;
 
 namespace DevFest.Redis.Store;
 
-public sealed class RedisRateLimitStore : IRateLimitStore
+public sealed class RedisRateLimitStore(IRedisClient redisClient) : IRateLimiter
 {
-    private readonly IRedisClient _redisClient;
-    private readonly RateLimitingOptions _rateLimitOptions;
-    private readonly double _tokensPerSecond;
-    private readonly long _keyExpiryMilliseconds;
-
-    public RedisRateLimitStore(
-        IRedisClient redisClient,
-        IOptions<RateLimitingOptions> rateLimitOptions)
+    public Task<RateLimitResult> ConsumeAsync(string key, RateLimitRule rule, CancellationToken ct = default)
     {
-        _redisClient = redisClient;
-        _rateLimitOptions = rateLimitOptions.Value;
-        _tokensPerSecond = (double)_rateLimitOptions.TokensPerPeriod /
-                           _rateLimitOptions.ReplenishmentPeriodSeconds;
-        _keyExpiryMilliseconds = Math.Max(1000,
-            (long)Math.Min(long.MaxValue, Math.Ceiling(_rateLimitOptions.TokenLimit / _tokensPerSecond * 2000)));
-    }
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(rule.Capacity);
+        if (!double.IsFinite(rule.RefillPerSecond) || rule.RefillPerSecond <= 0)
+            throw new ArgumentOutOfRangeException(nameof(rule), "Refill rate must be a positive finite number.");
 
-    public Task<RateLimitDecision> TryConsumeAsync(string key, CancellationToken cancellationToken = default) =>
-        _redisClient.TryConsumeRateLimitTokenAsync(
-            $"rate-limit:{key}",
-            _rateLimitOptions.TokenLimit,
-            _tokensPerSecond,
-            _keyExpiryMilliseconds,
-            cancellationToken);
+        var expiryMilliseconds = Math.Max(1000,
+            (long)Math.Min(long.MaxValue, Math.Ceiling(rule.Capacity / rule.RefillPerSecond * 2000)));
+        return redisClient.TryConsumeRateLimitTokenAsync(
+            $"rate-limit:{key}", rule.Capacity, rule.RefillPerSecond, expiryMilliseconds, ct);
+    }
 }

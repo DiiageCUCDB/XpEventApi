@@ -1,7 +1,7 @@
 using DevFest.Application.Modules.Notifications;
 using Microsoft.Extensions.Logging;
 
-namespace DevFest.Infrastructure.Messaging;
+namespace DevFest.Firebase.Messaging;
 
 /// <summary>
 /// Provider boundary. Logs jobs instead of calling FCM; swap this class for a Firebase adapter to go

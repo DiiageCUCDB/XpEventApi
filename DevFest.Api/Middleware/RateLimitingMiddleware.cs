@@ -1,15 +1,15 @@
 using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
-using DevFest.Redis.Configuration;
-using DevFest.Redis.Interfaces;
+using DevFest.Api.Options;
+using DevFest.Application.Common;
 using Microsoft.Extensions.Options;
 
 namespace DevFest.Api.Middleware;
 
 public sealed class RateLimitingMiddleware(
     RequestDelegate next,
-    IRateLimitStore store,
+    IRateLimiter rateLimiter,
     IOptions<RateLimitingOptions> options)
 {
     private readonly RateLimitingOptions _options = options.Value;
@@ -24,11 +24,13 @@ public sealed class RateLimitingMiddleware(
 
         var clientAddress = context.Connection.RemoteIpAddress?.ToString() ?? "unknown";
         var key = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(clientAddress)));
-        var decision = await store.TryConsumeAsync(key, context.RequestAborted);
+        var rule = new RateLimitRule(_options.TokenLimit,
+            (double)_options.TokensPerPeriod / _options.ReplenishmentPeriodSeconds);
+        var decision = await rateLimiter.ConsumeAsync(key, rule, context.RequestAborted);
 
         context.Response.Headers["RateLimit-Limit"] = _options.TokenLimit.ToString(CultureInfo.InvariantCulture);
         context.Response.Headers["RateLimit-Remaining"] =
-            Math.Floor(decision.RemainingTokens).ToString(CultureInfo.InvariantCulture);
+            decision.RemainingTokens.ToString(CultureInfo.InvariantCulture);
 
         if (decision.Allowed)
         {
@@ -37,7 +39,7 @@ public sealed class RateLimitingMiddleware(
         }
 
         context.Response.StatusCode = StatusCodes.Status429TooManyRequests;
-        context.Response.Headers.RetryAfter = Math.Max(1, (int)Math.Ceiling(decision.RetryAfter.TotalSeconds))
+        context.Response.Headers.RetryAfter = Math.Max(1, decision.RetryAfterSeconds)
             .ToString(CultureInfo.InvariantCulture);
     }
 }

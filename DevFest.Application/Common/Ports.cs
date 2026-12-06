@@ -26,7 +26,7 @@ public abstract class DomainEventHandler<TEvent> : IDomainEventHandler where TEv
 
 public sealed record RateLimitRule(int Capacity, double RefillPerSecond);
 
-public sealed record RateLimitResult(bool Allowed, int RetryAfterSeconds);
+public sealed record RateLimitResult(bool Allowed, int RemainingTokens, int RetryAfterSeconds);
 
 public interface IRateLimiter
 {

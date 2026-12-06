@@ -1,7 +1,6 @@
 using DevFest.Application.Modules.Media;
 using DevFest.Domain.Modules.Media;
 using DevFest.Infrastructure.Data;
-using DevFest.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 
 namespace DevFest.Infrastructure.Modules.Media;

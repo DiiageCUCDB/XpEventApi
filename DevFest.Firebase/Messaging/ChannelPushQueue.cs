@@ -1,7 +1,7 @@
 using System.Threading.Channels;
 using DevFest.Application.Modules.Notifications;
 
-namespace DevFest.Infrastructure.Messaging;
+namespace DevFest.Firebase.Messaging;
 
 public sealed class ChannelPushQueue : IPushQueue
 {

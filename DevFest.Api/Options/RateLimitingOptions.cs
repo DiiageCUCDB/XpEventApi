@@ -1,4 +1,4 @@
-namespace DevFest.Redis.Configuration;
+namespace DevFest.Api.Options;
 
 public sealed class RateLimitingOptions
 {

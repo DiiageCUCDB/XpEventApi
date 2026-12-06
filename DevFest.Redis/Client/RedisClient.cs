@@ -1,5 +1,5 @@
 using System.Text.Json;
-using DevFest.Domain.Redis;
+using DevFest.Application.Common;
 using DevFest.Redis.Configuration;
 using DevFest.Redis.Interfaces;
 using Microsoft.Extensions.Options;
@@ -133,7 +133,7 @@ public sealed class RedisClient : IRedisClient
     public async Task<long> IncrementAsync(string key, long value = 1, CancellationToken cancellationToken = default) =>
         await Db.StringIncrementAsync(BuildKey(key), value).WaitAsync(cancellationToken).ConfigureAwait(false);
 
-    public async Task<RateLimitDecision> TryConsumeRateLimitTokenAsync(
+    public async Task<RateLimitResult> TryConsumeRateLimitTokenAsync(
         string key,
         int tokenLimit,
         double tokensPerSecond,
@@ -163,7 +163,7 @@ public sealed class RedisClient : IRedisClient
         var allowed = (long)result[0] == 1;
         var remainingTokens = (long)result[1];
         var retryAfter = TimeSpan.FromMilliseconds((long)result[2]);
-        return new RateLimitDecision(allowed, remainingTokens, retryAfter);
+        return new RateLimitResult(allowed, (int)remainingTokens, (int)Math.Ceiling(retryAfter.TotalSeconds));
     }
 
     // ---------- Hashes ----------

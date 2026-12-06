@@ -2,10 +2,9 @@ using Amazon.Runtime;
 using Amazon.S3;
 using Amazon.S3.Model;
 using DevFest.Application.Modules.Media;
-using DevFest.Infrastructure.Storage;
 using Microsoft.Extensions.Options;
 
-namespace DevFest.Infrastructure.Storage;
+namespace DevFest.Storage;
 
 /// <summary>S3-compatible storage (SeaweedFS / MinIO / AWS): presigned PUT + GET, HEAD for confirmation.</summary>
 public sealed class S3FileStorage : IFileStorage, IDisposable

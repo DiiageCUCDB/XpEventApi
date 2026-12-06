@@ -2,7 +2,6 @@ using DevFest.Application.Modules.Notifications;
 using DevFest.Application.Modules.Quests;
 using DevFest.Domain.Modules.Notifications;
 using DevFest.Infrastructure.Data;
-using DevFest.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 using DueQuest = DevFest.Application.Modules.Notifications.DueQuest;
 using NotifDueQuest = DevFest.Application.Modules.Notifications.DueQuest;

@@ -1,3 +1,4 @@
+using Microsoft.Extensions.DependencyInjection;
 using DevFest.Application.Common;
 using DevFest.Application.Modules.Events;
 using DevFest.Application.Modules.Identity;
@@ -6,7 +7,7 @@ using DevFest.Application.Modules.Notifications;
 using DevFest.Application.Modules.Quests;
 using DevFest.Application.Modules.Xp;
 
-namespace DevFest.Api.Extensions;
+namespace DevFest.Application;
 
 public static class ApplicationInjection
 {

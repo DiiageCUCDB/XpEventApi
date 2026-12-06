@@ -1,7 +1,6 @@
 using DevFest.Application.Modules.Identity;
 using DevFest.Domain.Modules.Identity;
 using DevFest.Infrastructure.Data;
-using DevFest.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 
 namespace DevFest.Infrastructure.Modules.Identity;

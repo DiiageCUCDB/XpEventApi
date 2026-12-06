@@ -3,7 +3,7 @@ using DevFest.Redis.Configuration;
 using Microsoft.Extensions.Options;
 using StackExchange.Redis;
 
-namespace DevFest.Infrastructure.Modules.Notifications;
+namespace DevFest.Redis.Modules.Notifications;
 
 /// <summary>Redis SET NX claim: only one replica/instance can send a given reminder threshold.</summary>
 public sealed class ReminderLedger(IConnectionMultiplexer redis, IOptions<RedisOptions> options) : IReminderLedger

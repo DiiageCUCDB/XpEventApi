@@ -12,7 +12,6 @@
     </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\DevFest.Domain\DevFest.Domain.csproj" />
     <ProjectReference Include="..\DevFest.Application\DevFest.Application.csproj" />
   </ItemGroup>
 

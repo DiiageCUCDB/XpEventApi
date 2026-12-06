@@ -2,7 +2,6 @@ using DevFest.Api.Extensions;
 using DevFest.Api.Contracts;
 using DevFest.Application.Modules.Media;
 using DevFest.Api.Controllers;
-using DevFest.Infrastructure.Storage;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -46,7 +45,7 @@ public sealed class  MediaController(
     [RequestSizeLimit(524_288_000)]
     public async Task<IActionResult> UploadLocal(string token, CancellationToken ct)
     {
-        if (storage is not LocalFileStorage localStorage) return NotFound();
+        if (storage is not ILocalFileTransfer localStorage) return NotFound();
 
         var uploaded = await localStorage.UploadAsync(token, Request.Body, Request.ContentType,
             Request.ContentLength, ct);
@@ -57,7 +56,7 @@ public sealed class  MediaController(
     [HttpGet("local-downloads/{token}")]
     public async Task<IActionResult> DownloadLocal(string token, CancellationToken ct)
     {
-        if (storage is not LocalFileStorage localStorage) return NotFound();
+        if (storage is not ILocalFileTransfer localStorage) return NotFound();
 
         var download = await localStorage.OpenDownloadAsync(token, ct);
         if (download is null) return NotFound();

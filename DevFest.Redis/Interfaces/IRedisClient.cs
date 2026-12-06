@@ -1,4 +1,4 @@
-using DevFest.Domain.Redis;
+using DevFest.Application.Common;
 
 namespace DevFest.Redis.Interfaces;
 
@@ -56,7 +56,7 @@ public interface IRedisClient
     Task<long> IncrementAsync(string key, long value = 1, CancellationToken cancellationToken = default);
 
     /// <summary>Atomically consumes a token from a Redis-backed token bucket.</summary>
-    Task<RateLimitDecision> TryConsumeRateLimitTokenAsync(
+    Task<RateLimitResult> TryConsumeRateLimitTokenAsync(
         string key,
         int tokenLimit,
         double tokensPerSecond,

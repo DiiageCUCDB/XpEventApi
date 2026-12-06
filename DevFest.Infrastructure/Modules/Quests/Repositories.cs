@@ -1,7 +1,6 @@
 using DevFest.Application.Modules.Quests;
 using DevFest.Domain.Modules.Quests;
 using DevFest.Infrastructure.Data;
-using DevFest.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 
 namespace DevFest.Infrastructure.Modules.Quests;

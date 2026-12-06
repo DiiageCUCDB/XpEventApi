@@ -1,4 +1,4 @@
-namespace DevFest.Infrastructure.Storage;
+namespace DevFest.Storage;
 
 public sealed class StorageOptions
 {

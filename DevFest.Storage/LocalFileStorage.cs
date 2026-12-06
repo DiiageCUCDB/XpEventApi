@@ -2,19 +2,18 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using DevFest.Application.Modules.Media;
-using DevFest.Infrastructure.Security;
 using Microsoft.Extensions.Options;
 
-namespace DevFest.Infrastructure.Storage;
+namespace DevFest.Storage;
 
-public sealed class LocalFileStorage : IFileStorage
+public sealed class LocalFileStorage : IFileStorage, ILocalFileTransfer
 {
     private readonly StorageOptions _options;
     private readonly string _rootPath;
     private readonly byte[] _signingKey;
     private readonly Func<Uri> _getApiBaseUri;
 
-    public LocalFileStorage(IOptions<StorageOptions> options, IOptions<JwtOptions> jwtOptions,
+    public LocalFileStorage(IOptions<StorageOptions> options, string signingSecret,
         string contentRootPath, Func<Uri> getApiBaseUri)
     {
         _options = options.Value;
@@ -24,7 +23,10 @@ public sealed class LocalFileStorage : IFileStorage
         _rootPath = Path.GetFullPath(Path.IsPathRooted(_options.LocalPath)
             ? _options.LocalPath
             : Path.Combine(contentRootPath, _options.LocalPath));
-        _signingKey = SHA256.HashData(Encoding.UTF8.GetBytes(jwtOptions.Value.Secret));
+        if (string.IsNullOrWhiteSpace(signingSecret))
+            throw new InvalidOperationException("Jwt:Secret must be set when using local storage.");
+
+        _signingKey = SHA256.HashData(Encoding.UTF8.GetBytes(signingSecret));
         _getApiBaseUri = getApiBaseUri;
         Directory.CreateDirectory(_rootPath);
     }
@@ -206,5 +208,3 @@ public sealed class LocalFileStorage : IFileStorage
     private sealed record LocalTransferToken(string Purpose, string Key, string? ContentType, long SizeBytes,
         long ExpiresAt);
 }
-
-public sealed record LocalDownload(Stream Content, string FileName);

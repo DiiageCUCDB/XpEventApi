@@ -14,6 +14,15 @@ public interface IFileStorage
     Task<string> CreateDownloadUrlAsync(string key, int ttlSeconds, CancellationToken ct = default);
 }
 
+public sealed record LocalDownload(Stream Content, string FileName);
+
+public interface ILocalFileTransfer
+{
+    Task<bool> UploadAsync(string token, Stream content, string? contentType, long? contentLength,
+        CancellationToken ct = default);
+    Task<LocalDownload?> OpenDownloadAsync(string token, CancellationToken ct = default);
+}
+
 public interface IMediaRepository
 {
     Task<MediaFile?> FindByIdAsync(Guid id, CancellationToken ct = default);

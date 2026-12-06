@@ -1,15 +1,19 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using DevFest.Api.Filters;
+using DevFest.Api.Options;
 using DevFest.Application;
 using DevFest.Application.Modules.Identity;
 using DevFest.Application.Modules.Media;
 using DevFest.Application.Modules.Notifications;
+using DevFest.Firebase;
 using DevFest.Infrastructure.Security;
-using DevFest.Api.Dependencies;
 using DevFest.Api.Extensions;
 using DevFest.Api.Middleware;
+using DevFest.Infrastructure;
 using DevFest.Infrastructure.Data;
+using DevFest.Redis;
+using DevFest.Storage;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Mvc;
@@ -31,10 +35,16 @@ try
     var builder = WebApplication.CreateBuilder(args);
 
     builder.Services.AddApplication();
-    builder.Services.AddDatabase(builder.Configuration);
-    builder.Services.AddRedisClient(builder.Configuration);
-    builder.Services.AddRateLimitStore(builder.Configuration);
-    builder.Services.AddInfraServices(builder.Configuration);
+    builder.Services.AddInfrastructure(builder.Configuration);
+    builder.Services.AddRedis(builder.Configuration);
+    builder.Services.AddFirebase();
+    builder.Services.AddStorage(builder.Configuration, builder.Environment.ContentRootPath);
+    builder.Services.AddOptions<RateLimitingOptions>()
+        .Bind(builder.Configuration.GetSection(RateLimitingOptions.SectionName))
+        .Validate(options => options.TokenLimit > 0 && options.TokensPerPeriod > 0
+                             && options.ReplenishmentPeriodSeconds > 0,
+            "Rate limiting values must be greater than zero.")
+        .ValidateOnStart();
 
     var authConfig = new AuthConfig(builder.Configuration.GetValue("Auth:RefreshTtlSeconds", 2_592_000));
     var mediaConfig = new MediaConfig(

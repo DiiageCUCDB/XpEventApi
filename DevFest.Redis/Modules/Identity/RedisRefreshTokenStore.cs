@@ -3,7 +3,7 @@ using DevFest.Redis.Configuration;
 using Microsoft.Extensions.Options;
 using StackExchange.Redis;
 
-namespace DevFest.Infrastructure.Modules.Identity;
+namespace DevFest.Redis.Modules.Identity;
 
 /// <summary>
 /// Refresh tokens in Redis, keyed by their hash. A token works once; presenting a rotated token again

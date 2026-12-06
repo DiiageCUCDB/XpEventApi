@@ -1,61 +1,50 @@
 using System.Collections.Concurrent;
-using DevFest.Domain.Redis;
-using DevFest.Redis.Configuration;
-using DevFest.Redis.Interfaces;
-using Microsoft.Extensions.Options;
+using DevFest.Application.Common;
 
 namespace DevFest.Redis.Store;
 
-public sealed class InMemoryRateLimitStore : IRateLimitStore
+public sealed class InMemoryRateLimitStore : IRateLimiter
 {
     private const int MaximumTrackedClients = 10_000;
     private static readonly TimeSpan CleanupInterval = TimeSpan.FromMinutes(1);
 
     private readonly ConcurrentDictionary<string, Bucket> _buckets = new();
-    private readonly int _tokenLimit;
-    private readonly double _tokensPerSecond;
-    private readonly TimeSpan _fullRefillTime;
     private long _lastCleanupTicks;
 
-    public InMemoryRateLimitStore(IOptions<RateLimitingOptions> options)
+    public Task<RateLimitResult> ConsumeAsync(string key, RateLimitRule rule, CancellationToken ct = default)
     {
-        var value = options.Value;
-        _tokenLimit = value.TokenLimit;
-        _tokensPerSecond = (double)value.TokensPerPeriod / value.ReplenishmentPeriodSeconds;
-        _fullRefillTime = TimeSpan.FromSeconds(value.TokenLimit / _tokensPerSecond);
-    }
-
-    public Task<RateLimitDecision> TryConsumeAsync(string key, CancellationToken cancellationToken = default)
-    {
-        cancellationToken.ThrowIfCancellationRequested();
+        ct.ThrowIfCancellationRequested();
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(rule.Capacity);
+        if (!double.IsFinite(rule.RefillPerSecond) || rule.RefillPerSecond <= 0)
+            throw new ArgumentOutOfRangeException(nameof(rule), "Refill rate must be a positive finite number.");
 
         var now = DateTimeOffset.UtcNow;
-        var bucket = _buckets.GetOrAdd(key, _ => new Bucket(_tokenLimit, now));
-        RateLimitDecision decision;
+        var bucket = _buckets.GetOrAdd(key, _ => new Bucket(rule.Capacity, now));
+        RateLimitResult decision;
 
         lock (bucket)
         {
             var elapsedSeconds = Math.Max(0, (now - bucket.LastUpdated).TotalSeconds);
-            bucket.Tokens = Math.Min(_tokenLimit, bucket.Tokens + elapsedSeconds * _tokensPerSecond);
+            bucket.Tokens = Math.Min(rule.Capacity, bucket.Tokens + elapsedSeconds * rule.RefillPerSecond);
             bucket.LastUpdated = now;
 
             if (bucket.Tokens >= 1)
             {
                 bucket.Tokens--;
-                decision = new RateLimitDecision(true, bucket.Tokens, TimeSpan.Zero);
+                decision = new RateLimitResult(true, (int)Math.Floor(bucket.Tokens), 0);
             }
             else
             {
-                decision = new RateLimitDecision(false, bucket.Tokens,
-                    TimeSpan.FromSeconds((1 - bucket.Tokens) / _tokensPerSecond));
+                var retryAfterSeconds = (int)Math.Ceiling((1 - bucket.Tokens) / rule.RefillPerSecond);
+                decision = new RateLimitResult(false, (int)Math.Floor(bucket.Tokens), retryAfterSeconds);
             }
         }
 
-        RemoveExpiredBuckets(now);
+        RemoveExpiredBuckets(now, rule);
         return Task.FromResult(decision);
     }
 
-    private void RemoveExpiredBuckets(DateTimeOffset now)
+    private void RemoveExpiredBuckets(DateTimeOffset now, RateLimitRule rule)
     {
         if (_buckets.Count <= MaximumTrackedClients)
         {
@@ -74,7 +63,8 @@ public sealed class InMemoryRateLimitStore : IRateLimitStore
         {
             lock (bucket)
             {
-                if (now - bucket.LastUpdated >= _fullRefillTime && bucket.Tokens >= _tokenLimit)
+                if (now - bucket.LastUpdated >= TimeSpan.FromSeconds(rule.Capacity / rule.RefillPerSecond)
+                    && bucket.Tokens >= rule.Capacity)
                 {
                     _buckets.TryRemove(key, out _);
                 }

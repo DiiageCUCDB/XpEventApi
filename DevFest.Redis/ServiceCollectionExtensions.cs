@@ -1,21 +1,26 @@
+using DevFest.Application.Common;
 using DevFest.Application.Modules.Identity;
-using DevFest.Infrastructure.Modules.Identity;
+using DevFest.Application.Modules.Notifications;
 using DevFest.Redis.Client;
 using DevFest.Redis.Configuration;
 using DevFest.Redis.Interfaces;
+using DevFest.Redis.Modules.Identity;
+using DevFest.Redis.Modules.Notifications;
 using DevFest.Redis.Store;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using StackExchange.Redis;
 
-namespace DevFest.Api.Dependencies;
+namespace DevFest.Redis;
 
-public static class RedisInjection
+public static class RedisServiceCollectionExtensions
 {
     /// <summary>
     /// Registers <see cref="IConnectionMultiplexer"/> (singleton) and <see cref="IRedisClient"/>,
     /// configured from the "Redis" section of the configuration.
     /// </summary>
-    public static IServiceCollection AddRedisClient(this IServiceCollection services, IConfiguration configuration)
+    public static IServiceCollection AddRedis(this IServiceCollection services, IConfiguration configuration)
     {
         services.AddOptions<RedisOptions>()
             .Bind(configuration.GetSection(RedisOptions.SectionName))
@@ -33,6 +38,8 @@ public static class RedisInjection
 
         services.AddSingleton<IRedisClient, RedisClient>();
         services.AddSingleton<IRefreshTokenStore, RedisRefreshTokenStore>();
+        services.AddSingleton<IReminderLedger, ReminderLedger>();
+        services.AddRateLimitStore(configuration);
 
         return services;
     }
@@ -40,18 +47,12 @@ public static class RedisInjection
     /// <summary>Registers the token-bucket store selected by "RateLimiting:Store" (Memory or Redis).</summary>
     public static IServiceCollection AddRateLimitStore(this IServiceCollection services, IConfiguration configuration)
     {
-        var section = configuration.GetSection(RateLimitingOptions.SectionName);
-        services.AddOptions<RateLimitingOptions>()
-            .Bind(section)
-            .Validate(o => o.TokenLimit > 0 && o.TokensPerPeriod > 0 && o.ReplenishmentPeriodSeconds > 0,
-                "RateLimiting limits must be greater than zero.")
-            .ValidateOnStart();
-
+        var section = configuration.GetSection("RateLimiting");
         var store = section["Store"] ?? "Memory";
         if (store.Equals("Redis", StringComparison.OrdinalIgnoreCase))
-            services.AddSingleton<IRateLimitStore, RedisRateLimitStore>();
+            services.AddSingleton<IRateLimiter, RedisRateLimitStore>();
         else if (store.Equals("Memory", StringComparison.OrdinalIgnoreCase))
-            services.AddSingleton<IRateLimitStore, InMemoryRateLimitStore>();
+            services.AddSingleton<IRateLimiter, InMemoryRateLimitStore>();
         else
             throw new InvalidOperationException("RateLimiting:Store must be 'Memory' or 'Redis'.");
 

@@ -1,7 +1,6 @@
 using DevFest.Application.Modules.Events;
 using DevFest.Domain.Modules.Events;
 using DevFest.Infrastructure.Data;
-using DevFest.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 
 namespace DevFest.Infrastructure.Modules.Events;
